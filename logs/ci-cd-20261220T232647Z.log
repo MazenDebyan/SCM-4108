@@ -1,0 +1,26 @@
+
+==================================================================
+[2026-12-20T23:26:47Z] SCM-4108 CI/CD Pipeline Start
+==================================================================
+Repository : /c/Mazen/college/Project/SCM-4108-backup/SCM-4108
+Branch     : main
+Commit     : c7c1a9fb656db55744b5d1cc222cf8d08a27c73f
+Image tag  : c7c1a9f
+Namespace  : scm-4108
+Kind name  : scm-4108
+Log file   : /c/Mazen/college/Project/SCM-4108-backup/SCM-4108/logs/ci-cd-20261220T232647Z.log
+
+==================================================================
+[2026-12-20T23:26:47Z] Stage 1: Verify required tools
+==================================================================
+  [OK] git -> /ucrt64/bin/git
+  [OK] dotnet -> /c/Program Files/dotnet/dotnet
+  [OK] docker -> /c/Users/hazem/AppData/Local/Programs/DockerDesktop/resources/bin/docker
+  [OK] kubectl -> /c/Users/hazem/AppData/Local/Programs/DockerDesktop/resources/bin/kubectl
+  [OK] kind -> /c/Users/hazem/AppData/Local/Microsoft/WinGet/Packages/Kubernetes.kind_Microsoft.Winget.Source_8wekyb3d8bbwe/kind
+
+==================================================================
+[2026-12-20T23:26:47Z] Stage 2: Check Git commit state
+==================================================================
+WARNING: Working tree has uncommitted changes (proceeding only if ALLOW_DIRTY=1).
+ERROR: Commit or stash changes before running CI/CD, or set ALLOW_DIRTY=1.

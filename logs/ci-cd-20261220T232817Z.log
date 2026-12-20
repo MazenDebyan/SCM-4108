@@ -1,0 +1,1014 @@
+
+==================================================================
+[2026-12-20T23:28:18Z] SCM-4108 CI/CD Pipeline Start
+==================================================================
+Repository : /c/Mazen/college/Project/SCM-4108-backup/SCM-4108
+Branch     : main
+Commit     : c7c1a9fb656db55744b5d1cc222cf8d08a27c73f
+Image tag  : c7c1a9f
+Namespace  : scm-4108
+Kind name  : scm-4108
+Log file   : /c/Mazen/college/Project/SCM-4108-backup/SCM-4108/logs/ci-cd-20261220T232817Z.log
+
+==================================================================
+[2026-12-20T23:28:18Z] Stage 1: Verify required tools
+==================================================================
+  [OK] git -> /ucrt64/bin/git
+  [OK] dotnet -> /c/Program Files/dotnet/dotnet
+  [OK] docker -> /c/Users/hazem/AppData/Local/Programs/DockerDesktop/resources/bin/docker
+  [OK] kubectl -> /c/Users/hazem/AppData/Local/Programs/DockerDesktop/resources/bin/kubectl
+  [OK] kind -> /c/Users/hazem/AppData/Local/Microsoft/WinGet/Packages/Kubernetes.kind_Microsoft.Winget.Source_8wekyb3d8bbwe/kind
+
+==================================================================
+[2026-12-20T23:28:18Z] Stage 2: Check Git commit state
+==================================================================
+WARNING: Working tree has uncommitted changes (proceeding only if ALLOW_DIRTY=1).
+
+==================================================================
+[2026-12-20T23:28:18Z] Stage 3: Restore and Build (.NET Release)
+==================================================================
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  WebSocketClient -> C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\clients\WebSocketClient\bin\Release\net8.0\Scm4108.WebSocketClient.dll
+  BookingService -> C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\bin\Release\net8.0\Scm4108.BookingService.dll
+  CapacityService -> C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\CapacityService\bin\Release\net8.0\Scm4108.CapacityService.dll
+  Scm4108.Tests -> C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\tests\Scm4108.Tests\bin\Release\net8.0\Scm4108.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.65
+
+==================================================================
+[2026-12-20T23:28:25Z] Stage 4: Run Automated Test Suite
+==================================================================
+Build started 12/21/2026 1:28:26 AM.
+     1>Project "C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\SCM-4108.sln" on node 1 (VSTest target(s)).
+     1>ValidateSolutionConfiguration:
+         Building solution configuration "Release|Any CPU".
+Test run for C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\tests\Scm4108.Tests\bin\Release\net8.0\Scm4108.Tests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:01.28]   Discovering: Scm4108.Tests
+[xUnit.net 00:00:01.32]   Discovered:  Scm4108.Tests
+[xUnit.net 00:00:01.32]   Starting:    Scm4108.Tests
+  Passed Scm4108.Tests.CapacityStoreTests.Release_PreventsDuplicateRelease_AndRejectsSubsequentAdjust [364 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_RejectsInvalidSeatCount_LeavesStateUnchanged(invalidSeats: 4) [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_RejectsInvalidSeatCount_LeavesStateUnchanged(invalidSeats: 10) [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_RejectsInvalidSeatCount_LeavesStateUnchanged(invalidSeats: 0) [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_RejectsInvalidSeatCount_LeavesStateUnchanged(invalidSeats: -1) [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reset_RestoresInitialCapacitiesAndClearsReservations [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Adjust_SameResource_UpdatesDeltaAndRejectsOverCapacity [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_ConcurrentRequests_NeverOversells [15 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_ValidBoundaries_OneAndThreeSeats_Succeeds [< 1 ms]
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54110
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54112
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54114
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54109
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54111
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client 48c9fe5d-b249-4f5d-af98-a0093491b408 connected.
+  Passed Scm4108.Tests.CapacityStoreTests.LoadsSharedAssignmentConfig_WithVerifiedValues [1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_InsufficientCapacity_RejectsAndLeavesStateUnchanged [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_DuplicateBookingId_ReturnsAlreadyExists_LeavesStateUnchanged [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Adjust_CrossResource_AtomicMoveOrUnchangedOnFailure [< 1 ms]
+  Passed Scm4108.Tests.CapacityStoreTests.Reserve_UnknownResource_ReturnsNotFound_LeavesStateUnchanged [< 1 ms]
+  Passed Scm4108.Tests.CapacityGrpcIntegrationTests.GrpcLifecycle_GetReserveAdjustReleaseDuplicateAndReset_WorksOverHttp2 [361 ms]
+  Passed Scm4108.Tests.CapacityGrpcIntegrationTests.Grpc_ReserveOverMaxSeats_ReturnsInvalidArgument [8 ms]
+  Passed Scm4108.Tests.CapacityGrpcIntegrationTests.Grpc_InvalidResourceAndMissingBooking_ReturnNotFound [7 ms]
+  Passed Scm4108.Tests.SecurityTests.RestEndpoints_TamperedSignature_Returns401Unauthorized [1 s]
+  Passed Scm4108.Tests.SoapApiTests.SoapGetAvailability_InvalidOrBlankResource_ReturnsSoapFault(resourceId: "") [1 s]
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client 48c9fe5d-b249-4f5d-af98-a0093491b408 disconnected.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54120
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54121
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54122
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54120/capacity.v1.TicketCapacity/GetAvailability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54120/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client fec1cc46-7750-4fa9-a8b0-2471f1d4511a connected.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client 0a4b8802-99b8-4581-9a57-ba1c2e64ddb2 connected.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client b12ae3f0-345f-41f6-837f-ee33024dad9f connected.
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 3.6556ms - 200
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client b12ae3f0-345f-41f6-837f-ee33024dad9f disconnected.
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 3.723ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 13.716ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 13.6485ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-67F376DB for 4108-R1 (3 seat(s)). Remaining capacity: 4125.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client ffe3342d-de9d-42b5-ac67-869d90f89fdb connected.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client ffe3342d-de9d-42b5-ac67-869d90f89fdb disconnected.
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'NotFound', Message: 'Resource '4108-INVALID' was not found.'.
+warn: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC rejected GetAvailability: NotFound (NotFound) - Resource '4108-INVALID' was not found.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.4448ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.5507ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-2A0B1BA4 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+warn: Scm4108.BookingService.Soap.AvailabilitySoapService[0]
+      SOAP GetAvailability failed for 4108-INVALID: 404 - Resource '4108-INVALID' was not found.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54126
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54127
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.3529ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.4259ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-59078BF4 for 4108-R2 (2 seat(s)). Remaining capacity: 4131.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54128
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.7295ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.7969ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-2A5ACC5F for 4108-R3 (1 seat(s)). Remaining capacity: 4137.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.9068ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.9837ms - 200
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Updated booking BKG-2A0B1BA4 to 4108-R1 (3 seat(s)). Remaining capacity: 4125.
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ResetCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54112/capacity.v1.TicketCapacity/ResetCapacity
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.2444ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.3069ms - 200
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReleaseCapacity
+info: Scm4108.BookingService.Controllers.AdminController[0]
+      Reset completed for both Booking Management and Ticket Capacity services.
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.2208ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.2968ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Cancelled booking BKG-2A0B1BA4 for 4108-R1. Remaining capacity: 4128.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54122/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.6525ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.7003ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-D78BC92E for 4108-R2 (1 seat(s)). Remaining capacity: 4132.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client fec1cc46-7750-4fa9-a8b0-2471f1d4511a disconnected.
+info: Scm4108.BookingService.Services.BookingWebSocketHub[0]
+      WebSocket client 0a4b8802-99b8-4581-9a57-ba1c2e64ddb2 disconnected.
+  Passed Scm4108.Tests.WebSocketApiTests.WebSocket_SubscriptionValidationAndAck_WorksOnSameConnection [1 s]
+  Passed Scm4108.Tests.SecurityTests.WebSocketHandshake_RejectsMissingAndInvalidTokens_AcceptsHeaderAndQueryToken [58 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidSeatCounts_Returns400_AndCreatesNoBooking(seats: 100) [1 s]
+  Passed Scm4108.Tests.SoapApiTests.SoapGetAvailability_InvalidOrBlankResource_ReturnsSoapFault(resourceId: "4108-INVALID") [71 ms]
+  Passed Scm4108.Tests.WebSocketApiTests.WebSocket_ReceivesCreateUpdateCancelEvents_OnSameConnection_OnlyForSubscribedResource [112 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidSeatCounts_Returns400_AndCreatesNoBooking(seats: 0) [61 ms]
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54131
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54132
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54133
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.326ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.4411ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-CD5690FE for 4108-R1 (3 seat(s)). Remaining capacity: 1.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.4866ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.5549ms - 200
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'FailedPrecondition', Message: 'Insufficient capacity for resource '4108-R1'. Requested 2, remaining 1.'.
+warn: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC rejected ReserveCapacity: FailedPrecondition (InsufficientCapacity) - Insufficient capacity for resource '4108-R1'. Requested 2, remaining 1.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54135
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54133/capacity.v1.TicketCapacity/AdjustCapacity
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.894ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.9727ms - 200
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'FailedPrecondition', Message: 'Insufficient capacity for target resource '4108-R2'. Requested 3, remaining 2.'.
+warn: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC rejected AdjustCapacity: FailedPrecondition (InsufficientCapacity) - Insufficient capacity for target resource '4108-R2'. Requested 3, remaining 2.
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.AdminReset_ResetsBothServiceABookingsAndServiceBCapacities [1 s]
+  Passed Scm4108.Tests.WebSocketApiTests.WebSocket_PlainHttpRequest_Returns400 [37 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidSeatCounts_Returns400_AndCreatesNoBooking(seats: 4) [38 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidSeatCounts_Returns400_AndCreatesNoBooking(seats: -1) [48 ms]
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.InsufficientCapacity_OnPostAndPut_Returns409_AndLeavesBothServicesUnchanged [99 ms]
+  Passed Scm4108.Tests.SecurityTests.HealthAndSwagger_RemainPubliclyAccessible [170 ms]
+  Passed Scm4108.Tests.SecurityTests.JwtSettings_Load_FailsFastWhenSecretMissingOrTooShort(badSecret: "too-short-secret") [< 1 ms]
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54137
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54139
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54138
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54140
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54138/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54138/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0914ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.1495ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-45EEBAE2 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54143
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ReserveCapacity
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54144
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0935ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.1615ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-B1F5A286 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.741ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.8344ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Updated booking BKG-B1F5A286 to 4108-R1 (3 seat(s)). Remaining capacity: 4125.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.7131ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.8096ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Cancelled booking BKG-B1F5A286 for 4108-R1. Remaining capacity: 4128.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ResetCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54143/capacity.v1.TicketCapacity/ResetCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.9145ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.9866ms - 200
+info: Scm4108.BookingService.Controllers.AdminController[0]
+      Reset completed for both Booking Management and Ticket Capacity services.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54147
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54148
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54149
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+  Passed Scm4108.Tests.SecurityTests.JwtSettings_Load_FailsFastWhenSecretMissingOrTooShort(badSecret: "") [< 1 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidResourceOrName_Returns400_AndLeavesStateUnchanged(resourceId: "4108-R1", customerName: "   ", seats: 2) [31 ms]
+  Passed Scm4108.Tests.SecurityTests.RestEndpoints_InvalidTokens_Return401Unauthorized [50 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidResourceOrName_Returns400_AndLeavesStateUnchanged(resourceId: "4108-R999", customerName: "Valid Name", seats: 2) [27 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidResourceOrName_Returns400_AndLeavesStateUnchanged(resourceId: "4108-R1", customerName: "", seats: 2) [41 ms]
+  Passed Scm4108.Tests.SecurityTests.NonAdminUser_CanCreateAndRead_ButGets403OnPutDeleteReset_AndStateUnchanged [74 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_InvalidResourceOrName_Returns400_AndLeavesStateUnchanged(resourceId: "", customerName: "Valid Name", seats: 2) [29 ms]
+  Passed Scm4108.Tests.SecurityTests.RestEndpoints_MissingToken_Return401Unauthorized [30 ms]
+  Passed Scm4108.Tests.BookingApiTests.UnknownBookingId_Returns404ForGetPutAndDelete [33 ms]
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54150
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54150/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54150/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0134ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.1388ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-92AE5CA1 for 4108-R3 (1 seat(s)). Remaining capacity: 4137.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54152
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54152/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54152/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.2248ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.3577ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-A9D3E0A6 for 4108-R3 (3 seat(s)). Remaining capacity: 4135.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54154
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54155
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54155/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54155/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.26ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.3483ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-AE339C29 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54157
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54157/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54157/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0548ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.1121ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-5228F5F4 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54159
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54159/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54159/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.8601ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.9301ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-585030CC for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54161
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54162
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54163
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0294ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.1013ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-6755F7A1 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.1954ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.2576ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Updated booking BKG-6755F7A1 to 4108-R2 (3 seat(s)). Remaining capacity: 4130.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.425ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.4623ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54163/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.5261ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.5705ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Cancelled booking BKG-6755F7A1 for 4108-R2. Remaining capacity: 4133.
+  Passed Scm4108.Tests.BookingApiTests.Post_ValidSeatBoundaries_Returns201(seats: 1) [27 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_ValidSeatBoundaries_Returns201(seats: 3) [24 ms]
+  Passed Scm4108.Tests.BookingApiTests.SwaggerOpenApiJson_ContainsEndpointsAndExamples [45 ms]
+  Passed Scm4108.Tests.BookingApiTests.Put_InvalidSeatCounts_Returns400_AndLeavesBookingUnchanged(invalidSeats: 4) [43 ms]
+  Passed Scm4108.Tests.BookingApiTests.Put_InvalidSeatCounts_Returns400_AndLeavesBookingUnchanged(invalidSeats: 0) [32 ms]
+  Passed Scm4108.Tests.BookingApiTests.Put_InvalidSeatCounts_Returns400_AndLeavesBookingUnchanged(invalidSeats: -2) [39 ms]
+  Passed Scm4108.Tests.BookingApiTests.Post_MalformedJson_Returns400WithErrorResponse [22 ms]
+  Passed Scm4108.Tests.BookingApiTests.HealthEndpoint_ReturnsHealthyWithAssignmentInfo [16 ms]
+  Passed Scm4108.Tests.BookingApiTests.CrudLifecycle_PostGetPutDelete_WorksEndToEnd [41 ms]
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'Unavailable', Message: 'Error connecting to subchannel.'.
+      System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+fail: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC failure during GetAvailability: Unavailable - Error connecting to subchannel.
+      Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="Error connecting to subchannel.", DebugException="System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it.")
+       ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+         --- End of inner exception stack trace ---
+         at Grpc.Net.Client.Balancer.Internal.ConnectionManager.PickAsync(PickContext context, Boolean waitForReady, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.BalancerHttpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Internal.GrpcCall`2.RunCall(HttpRequestMessage request, Nullable`1 timeout)
+         at Scm4108.BookingService.Services.CapacityClient.GetAvailabilityAsync(String resourceId, CancellationToken cancellationToken) in C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\Services\CapacityClient.cs:line 57
+warn: Scm4108.BookingService.Soap.AvailabilitySoapService[0]
+      SOAP GetAvailability failed for 4108-R1: 503 - Ticket Capacity service is unavailable (Unavailable). No changes were applied.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54166
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+  Passed Scm4108.Tests.BookingApiTests.SharedAssignmentConfig_MatchesBetweenServiceAAndServiceB [< 1 ms]
+  Passed Scm4108.Tests.SoapApiTests.SoapGetAvailability_WhenGrpcUnavailable_ReturnsServerSoapFault [2 s]
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'Unavailable', Message: 'Error connecting to subchannel.'.
+      System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+fail: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC failure during ReserveCapacity: Unavailable - Error connecting to subchannel.
+      Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="Error connecting to subchannel.", DebugException="System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it.")
+       ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+         --- End of inner exception stack trace ---
+         at Grpc.Net.Client.Balancer.Internal.ConnectionManager.PickAsync(PickContext context, Boolean waitForReady, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.BalancerHttpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Internal.GrpcCall`2.RunCall(HttpRequestMessage request, Nullable`1 timeout)
+         at Scm4108.BookingService.Services.CapacityClient.ReserveAsync(String bookingId, String resourceId, Int32 seats, CancellationToken cancellationToken) in C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\Services\CapacityClient.cs:line 87
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'Unavailable', Message: 'Error connecting to subchannel.'.
+      System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+fail: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC failure during AdjustCapacity: Unavailable - Error connecting to subchannel.
+      Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="Error connecting to subchannel.", DebugException="System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it.")
+       ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+         --- End of inner exception stack trace ---
+         at Grpc.Net.Client.Balancer.Internal.ConnectionManager.PickAsync(PickContext context, Boolean waitForReady, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.BalancerHttpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Internal.GrpcCall`2.RunCall(HttpRequestMessage request, Nullable`1 timeout)
+         at Scm4108.BookingService.Services.CapacityClient.AdjustAsync(String bookingId, String targetResourceId, Int32 newSeats, CancellationToken cancellationToken) in C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\Services\CapacityClient.cs:line 119
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'Unavailable', Message: 'Error connecting to subchannel.'.
+      System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+fail: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC failure during ReleaseCapacity: Unavailable - Error connecting to subchannel.
+      Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="Error connecting to subchannel.", DebugException="System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it.")
+       ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+         --- End of inner exception stack trace ---
+         at Grpc.Net.Client.Balancer.Internal.ConnectionManager.PickAsync(PickContext context, Boolean waitForReady, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.BalancerHttpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Internal.GrpcCall`2.RunCall(HttpRequestMessage request, Nullable`1 timeout)
+         at Scm4108.BookingService.Services.CapacityClient.ReleaseAsync(String bookingId, CancellationToken cancellationToken) in C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\Services\CapacityClient.cs:line 149
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'Unavailable', Message: 'Error connecting to subchannel.'.
+      System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+fail: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC failure during ResetCapacity: Unavailable - Error connecting to subchannel.
+      Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="Error connecting to subchannel.", DebugException="System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it.")
+       ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+         at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+         at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.SocketConnectivitySubchannelTransport.TryConnectAsync(ConnectContext context, Int32 attempt)
+         --- End of inner exception stack trace ---
+         at Grpc.Net.Client.Balancer.Internal.ConnectionManager.PickAsync(PickContext context, Boolean waitForReady, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Balancer.Internal.BalancerHttpHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Grpc.Net.Client.Internal.GrpcCall`2.RunCall(HttpRequestMessage request, Nullable`1 timeout)
+         at Scm4108.BookingService.Services.CapacityClient.ResetAsync(CancellationToken cancellationToken) in C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\src\BookingService\Services\CapacityClient.cs:line 172
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54169
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54169/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54169/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.281ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.3791ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-F621B0C4 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54170
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54169/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54169/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.7562ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.862ms - 200
+info: Grpc.Net.Client.Internal.GrpcCall[3]
+      Call failed with gRPC error status. Status code: 'FailedPrecondition', Message: 'Reservation for booking 'BKG-F621B0C4' was already released.'.
+warn: Scm4108.BookingService.Services.CapacityClient[0]
+      gRPC rejected ReleaseCapacity: FailedPrecondition (DuplicateRelease) - Reservation for booking 'BKG-F621B0C4' was already released.
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54170/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54170/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0191ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.0856ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-5B591BFA for 4108-R1 (3 seat(s)). Remaining capacity: 4125.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54170/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54170/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.3853ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 1.4482ms - 200
+info: Scm4108.BookingService[0]
+      Starting Booking Management (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on HTTP/1.1 :8080, internal SOAP :8081 -> gRPC http://127.0.0.1:54174
+info: CoreWCF.Channels.ServiceModelHttpMiddleware[0]
+      Mapping CoreWCF branch app for path /soap/availability
+info: CoreWCF.Channels.MetadataMiddleware[0]
+      Configuring metadata to /soap/availability
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/ReserveCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 1.0608ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 10.4505ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Created booking BKG-45A229A1 for 4108-R1 (2 seat(s)). Remaining capacity: 4126.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.536ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.5967ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Updated booking BKG-45A229A1 to 4108-R1 (3 seat(s)). Remaining capacity: 4125.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/AdjustCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.5305ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.594ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Updated booking BKG-45A229A1 to 4108-R2 (2 seat(s)). Remaining capacity: 4131.
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/GetAvailability
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.3552ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.3937ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:54174/capacity.v1.TicketCapacity/ReleaseCapacity
+info: System.Net.Http.HttpClient.TicketCapacityClient.ClientHandler[101]
+      Received HTTP response headers after 0.6854ms - 200
+info: System.Net.Http.HttpClient.TicketCapacityClient.LogicalHandler[101]
+      End processing HTTP request after 0.7608ms - 200
+info: Scm4108.BookingService.Controllers.BookingsController[0]
+      Cancelled booking BKG-45A229A1 for 4108-R2. Remaining capacity: 4133.
+[xUnit.net 00:00:05.32]   Finished:    Scm4108.Tests
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.GrpcUnavailable_Returns503_AndLeavesBookingStateUnchanged [2 s]
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.UnknownResource_OnCapacityClient_MapsGrpcNotFoundTo404 [7 ms]
+  Passed Scm4108.Tests.SoapApiTests.SoapWsdl_ReturnsValidContractContainingGetAvailability [208 ms]
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.DuplicateRelease_DetectedByServiceB_Returns409_AndLeavesBookingActive [72 ms]
+  Passed Scm4108.Tests.SoapApiTests.SoapGetAvailability_ReflectsLiveRestTransactionViaGrpc [45 ms]
+  Passed Scm4108.Tests.BookingCapacityIntegrationTests.EndToEnd_ReserveAdjustMoveRelease_UpdatesServiceBCapacityAccurately [63 ms]
+
+Test Run Successful.
+Total tests: 58
+     Passed: 58
+ Total time: 6.1098 Seconds
+     1>Done Building Project "C:\Mazen\college\Project\SCM-4108-backup\SCM-4108\SCM-4108.sln" (VSTest target(s)).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.10
+
+==================================================================
+[2026-12-20T23:28:33Z] Stage 5: Build Version-Tagged Docker Images
+==================================================================
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.31kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.4s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 301B done
+#4 DONE 0.0s
+
+#5 [runtime 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#5 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 25.62kB done
+#7 DONE 0.0s
+
+#8 [build 7/8] COPY src/CapacityService/ src/CapacityService/
+#8 CACHED
+
+#9 [runtime 2/3] WORKDIR /app
+#9 CACHED
+
+#10 [build 3/8] COPY src/CapacityService/CapacityService.csproj src/CapacityService/
+#10 CACHED
+
+#11 [build 5/8] COPY assignment-config.json assignment-config.json
+#11 CACHED
+
+#12 [build 8/8] RUN dotnet publish src/CapacityService/CapacityService.csproj     --configuration Release     --no-restore     -o /app/publish /p:UseAppHost=false
+#12 CACHED
+
+#13 [build 2/8] WORKDIR /src
+#13 CACHED
+
+#14 [build 4/8] COPY contracts/capacity.proto contracts/capacity.proto
+#14 CACHED
+
+#15 [build 6/8] RUN dotnet restore src/CapacityService/CapacityService.csproj
+#15 CACHED
+
+#16 [runtime 3/3] COPY --from=build /app/publish .
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:59da367acbb7d3c6991ec118796572179daa5e1d3b207073e0aaf8351a920cb3 done
+#17 exporting config sha256:f07e11180657d608f5b830e3a2aa07dfd545d751cc04942ecba581156041576f done
+#17 exporting attestation manifest sha256:77966b47c6545c1496020e3359daa38697894093078a490ee44470a06daaba0a 0.0s done
+#17 exporting manifest list sha256:a947164deabb33deb435edd3654d7d260f15c8cc302c51df6499a38100542d62
+#17 exporting manifest list sha256:a947164deabb33deb435edd3654d7d260f15c8cc302c51df6499a38100542d62 0.0s done
+#17 naming to docker.io/library/scm-4108-capacity-service:c7c1a9f done
+#17 unpacking to docker.io/library/scm-4108-capacity-service:c7c1a9f done
+#17 DONE 0.1s
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.36kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#2 DONE 0.1s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 301B done
+#4 DONE 0.0s
+
+#5 [runtime 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#5 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 70.27kB done
+#7 DONE 0.0s
+
+#8 [build 5/8] COPY assignment-config.json assignment-config.json
+#8 CACHED
+
+#9 [build 6/8] RUN dotnet restore src/BookingService/BookingService.csproj
+#9 CACHED
+
+#10 [build 2/8] WORKDIR /src
+#10 CACHED
+
+#11 [build 4/8] COPY contracts/capacity.proto contracts/capacity.proto
+#11 CACHED
+
+#12 [build 7/8] COPY src/BookingService/ src/BookingService/
+#12 CACHED
+
+#13 [build 8/8] RUN dotnet publish src/BookingService/BookingService.csproj     --configuration Release     --no-restore     -o /app/publish /p:UseAppHost=false
+#13 CACHED
+
+#14 [runtime 2/3] WORKDIR /app
+#14 CACHED
+
+#15 [build 3/8] COPY src/BookingService/BookingService.csproj src/BookingService/
+#15 CACHED
+
+#16 [runtime 3/3] COPY --from=build /app/publish .
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:78366692fe7cb279708ff5462edf4eedb654fdbaf47a924560d64bb42754f568 done
+#17 exporting config sha256:710e318aaae8cb27015c95ff57ab4cd9b0c1ebb7556693efa7a5e0f0e862d5f2 done
+#17 exporting attestation manifest sha256:13bc611b954fe6ea5c1e5415b3affef24f611788e4d3606247a67cc7cb74fa52 0.0s done
+#17 exporting manifest list sha256:8a7ef3834b47dd0a52e6f3dfdae43c9573f4254eb711f60aa93885689a1f450c 0.0s done
+#17 naming to docker.io/library/scm-4108-booking-service:c7c1a9f
+#17 naming to docker.io/library/scm-4108-booking-service:c7c1a9f done
+#17 unpacking to docker.io/library/scm-4108-booking-service:c7c1a9f done
+#17 DONE 0.1s
+REPOSITORY                  TAG       IMAGE ID       SIZE
+scm-4108-booking-service    c7c1a9f   8a7ef3834b47   340MB
+scm-4108-booking-service    1.0.0     81d55aa70651   340MB
+scm-4108-capacity-service   c7c1a9f   a947164deabb   324MB
+scm-4108-capacity-service   1.0.0     f6bb6a0ca45a   324MB
+
+==================================================================
+[2026-12-20T23:28:36Z] Stage 6: Load Images into kind Cluster (scm-4108)
+==================================================================
+Image: "scm-4108-capacity-service:c7c1a9f" with ID "sha256:a947164deabb33deb435edd3654d7d260f15c8cc302c51df6499a38100542d62" not yet present on node "scm-4108-control-plane", loading...
+Image: "scm-4108-booking-service:c7c1a9f" with ID "sha256:8a7ef3834b47dd0a52e6f3dfdae43c9573f4254eb711f60aa93885689a1f450c" not yet present on node "scm-4108-control-plane", loading...
+
+==================================================================
+[2026-12-20T23:28:41Z] Stage 7: Deploy to Kubernetes Namespace (scm-4108) on kind-scm-4108
+==================================================================
+namespace/scm-4108 unchanged
+Secret 'scm-4108-secrets' already exists in namespace 'scm-4108'.
+deployment.apps/capacity-service unchanged
+service/capacity-service unchanged
+deployment.apps/booking-service unchanged
+service/booking-service unchanged
+deployment.apps/capacity-service image updated
+deployment.apps/booking-service image updated
+
+==================================================================
+[2026-12-20T23:28:43Z] Stage 8: Wait for Rollout & Verify Cluster State
+==================================================================
+Waiting for deployment "capacity-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "capacity-service" rollout to finish: 1 old replicas are pending termination...
+deployment "capacity-service" successfully rolled out
+Waiting for deployment "booking-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "booking-service" rollout to finish: 1 old replicas are pending termination...
+deployment "booking-service" successfully rolled out
+NAME                                    READY   STATUS        RESTARTS   AGE
+pod/booking-service-58bd4c69dc-rhsvq    1/1     Terminating   0          4m19s
+pod/booking-service-87c8c7876-rgxng     1/1     Running       0          6s
+pod/capacity-service-7776d6c98c-kv7z9   0/1     Completed     0          4m27s
+pod/capacity-service-dbb7c658d-8m6xk    1/1     Running       0          6s
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/booking-service    ClusterIP   10.96.224.161   <none>        8080/TCP,8081/TCP   4m26s
+service/capacity-service   ClusterIP   10.96.199.16    <none>        50051/TCP           4m27s
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/booking-service    1/1     1            1           4m26s
+deployment.apps/capacity-service   1/1     1            1           4m27s
+
+NAME                      TYPE     DATA   AGE
+secret/scm-4108-secrets   Opaque   3      4m27s
+
+==================================================================
+[2026-12-20T23:28:49Z] SCM-4108 CI/CD Pipeline Succeeded (log saved to /c/Mazen/college/Project/SCM-4108-backup/SCM-4108/logs/ci-cd-20261220T232817Z.log)
+==================================================================
