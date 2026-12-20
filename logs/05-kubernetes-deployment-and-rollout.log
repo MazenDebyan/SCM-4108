@@ -1,0 +1,113 @@
+=== SCM-4108 Kubernetes Deployment, Interservice & Rollout Verification ===
+Timestamp (UTC): 2026-12-20T23:24:16.4631338+00:00
+
+Current kube context: kind-scm-4108
+Kubernetes control plane is running at https://127.0.0.1:65499
+CoreDNS is running at https://127.0.0.1:65499/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+
+=== Step 1: Load Docker images into local kind cluster 'scm-4108' ===
+Image: "scm-4108-capacity-service:1.0.0" with ID "sha256:f6bb6a0ca45aed277ef87515532e5f279742f2b77d7fa919c4e4a78c83458d53" not yet present on node "scm-4108-control-plane", loading...
+Image: "scm-4108-booking-service:1.0.0" with ID "sha256:81d55aa70651c57ec99879eb77a3a3084f312f4eadf02595cade50f190d65d6b" not yet present on node "scm-4108-control-plane", loading...
+
+=== Step 2: Apply Namespace (scm-4108) and Runtime Secret ===
+namespace/scm-4108 created
+secret/scm-4108-secrets created
+Created runtime secret 'scm-4108-secrets' (value not logged).
+
+=== Step 3: Apply Deployments and Internal ClusterIP Services ===
+deployment.apps/capacity-service created
+service/capacity-service created
+deployment.apps/booking-service created
+service/booking-service created
+
+=== Step 4: Wait for Rollouts ===
+Waiting for deployment "capacity-service" rollout to finish: 0 of 1 updated replicas are available...
+deployment "capacity-service" successfully rolled out
+deployment "booking-service" successfully rolled out
+
+=== Step 5: Cluster Resources Before Rollout Restart ===
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS         IMAGES                            SELECTOR
+deployment.apps/booking-service    1/1     1            1           6s    booking-service    scm-4108-booking-service:1.0.0    app=booking-service
+deployment.apps/capacity-service   1/1     1            1           7s    capacity-service   scm-4108-capacity-service:1.0.0   app=capacity-service
+
+NAME                                    READY   STATUS    RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+pod/booking-service-7c8c95dffc-gfr8q    1/1     Running   0          6s    10.244.0.6   scm-4108-control-plane   <none>           <none>
+pod/capacity-service-7776d6c98c-kv7z9   1/1     Running   0          7s    10.244.0.5   scm-4108-control-plane   <none>           <none>
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE   SELECTOR
+service/booking-service    ClusterIP   10.96.224.161   <none>        8080/TCP,8081/TCP   6s    app=booking-service
+service/capacity-service   ClusterIP   10.96.199.16    <none>        50051/TCP           7s    app=capacity-service
+
+NAME                      TYPE     DATA   AGE
+secret/scm-4108-secrets   Opaque   3      7s
+Initial booking-service pod: booking-service-7c8c95dffc-gfr8q (UID: 0dad9c5c-3acf-4405-b616-7aa91558ba6f)
+
+=== Step 6: Port-Forward & Verify REST -> gRPC -> SOAP -> JWT RBAC Inside Kubernetes ===
+GET /health -> HTTP 200: {"status":"healthy","service":"Booking Management","assignmentNumber":4108,"project":"Events"}
+GET /api/bookings (no JWT) -> HTTP 401: {"error":"Unauthorized","message":"A valid Bearer JWT access token is required.","statusCode":401}
+POST /api/bookings (User, seats=2 -> gRPC reserve in capacity-service) -> HTTP 201: {"id":"BKG-C0EA039C","resourceId":"4108-R1","customerName":"K8s Verifier","seats":2,"status":"Active","createdAtUtc":"2026-12-20T23:24:30.2640138+00:00","updatedAtUtc":"2026-12-20T23:24:30.2640138+00:00","remainingCapacity":4126,"message":"Booking created."}
+DELETE /api/bookings/BKG-C0EA039C (User) -> HTTP 403: {"error":"Forbidden","message":"Administrator role (\u0027Admin\u0027) is required for this operation.","statusCode":403}
+SOAP GetAvailability (4108-R1 via internal port-forward) -> HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4108.local/events/availability"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4108-R1</ResourceId><InitialCapacity>4128</InitialCapacity><ReservedSeats>2</ReservedSeats><RemainingCapacity>4126</RemainingCapacity></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+PUT /api/bookings/BKG-C0EA039C (Admin, seats=3) -> HTTP 200: {"id":"BKG-C0EA039C","resourceId":"4108-R1","customerName":"K8s Verifier","seats":3,"status":"Active","createdAtUtc":"2026-12-20T23:24:30.2640138+00:00","updatedAtUtc":"2026-12-20T23:24:30.4748498+00:00","remainingCapacity":4125,"message":"Booking updated."}
+DELETE /api/bookings/BKG-C0EA039C (Admin) -> HTTP 200: {"id":"BKG-C0EA039C","resourceId":"4108-R1","customerName":"K8s Verifier","seats":3,"status":"Cancelled","createdAtUtc":"2026-12-20T23:24:30.2640138+00:00","updatedAtUtc":"2026-12-20T23:24:30.4926806+00:00","remainingCapacity":4128,"message":"Booking cancelled."}
+POST /api/admin/reset (Admin) -> HTTP 200: {"message":"Both Booking Management and Ticket Capacity services were reset to initial configuration.","bookingsCleared":true,"resources":[{"resourceId":"4108-R1","initialCapacity":4128,"reservedSeats":0,"remainingCapacity":4128},{"resourceId":"4108-R2","initialCapacity":4133,"reservedSeats":0,"remainingCapacity":4133},{"resourceId":"4108-R3","initialCapacity":4138,"reservedSeats":0,"remainingCapacity":4138}]}
+
+=== Step 7: Capacity-Service gRPC Pod Logs ===
+info: Scm4108.CapacityService[0]
+      Starting Ticket Capacity (Assignment N=4108, Project=Events, MaxSeats=3, Resources=4108-R1:4128, 4108-R2:4133, 4108-R3:4138) on gRPC port 50051
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://*:8080'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:50051
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Reserved 2 seat(s) for BKG-C0EA039C on 4108-R1. Remaining: 4126
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Adjusted BKG-C0EA039C to 3 seat(s) on 4108-R1. Remaining: 4125
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Released BKG-C0EA039C on 4108-R1. Remaining: 4128
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Capacity store reset to assignment-config.json initial values (3 resources).
+
+=== Step 8: Rolling Update / Pod Replacement Demonstration ===
+deployment.apps/booking-service restarted
+Waiting for deployment "booking-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "booking-service" rollout to finish: 1 old replicas are pending termination...
+deployment "booking-service" successfully rolled out
+Replacement booking-service pod: booking-service-58bd4c69dc-rhsvq (UID: 95a11b7f-8c66-4f73-a84d-ed33c9218be4)
+Pod replacement confirmed: booking-service-7c8c95dffc-gfr8q (0dad9c5c-3acf-4405-b616-7aa91558ba6f) -> booking-service-58bd4c69dc-rhsvq (95a11b7f-8c66-4f73-a84d-ed33c9218be4)
+
+=== Step 9: Cluster Resources After Rolling Update ===
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS         IMAGES                            SELECTOR
+deployment.apps/booking-service    1/1     1            1           14s   booking-service    scm-4108-booking-service:1.0.0    app=booking-service
+deployment.apps/capacity-service   1/1     1            1           15s   capacity-service   scm-4108-capacity-service:1.0.0   app=capacity-service
+
+NAME                                          DESIRED   CURRENT   READY   AGE   CONTAINERS         IMAGES                            SELECTOR
+replicaset.apps/booking-service-58bd4c69dc    1         1         1       7s    booking-service    scm-4108-booking-service:1.0.0    app=booking-service,pod-template-hash=58bd4c69dc
+replicaset.apps/booking-service-7c8c95dffc    0         0         0       14s   booking-service    scm-4108-booking-service:1.0.0    app=booking-service,pod-template-hash=7c8c95dffc
+replicaset.apps/capacity-service-7776d6c98c   1         1         1       15s   capacity-service   scm-4108-capacity-service:1.0.0   app=capacity-service,pod-template-hash=7776d6c98c
+
+NAME                                    READY   STATUS        RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+pod/booking-service-58bd4c69dc-rhsvq    1/1     Running       0          7s    10.244.0.7   scm-4108-control-plane   <none>           <none>
+pod/booking-service-7c8c95dffc-gfr8q    1/1     Terminating   0          14s   10.244.0.6   scm-4108-control-plane   <none>           <none>
+pod/capacity-service-7776d6c98c-kv7z9   1/1     Running       0          15s   10.244.0.5   scm-4108-control-plane   <none>           <none>
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE   SELECTOR
+service/booking-service    ClusterIP   10.96.224.161   <none>        8080/TCP,8081/TCP   14s   app=booking-service
+service/capacity-service   ClusterIP   10.96.199.16    <none>        50051/TCP           15s   app=capacity-service
+
+NAME                      TYPE     DATA   AGE
+secret/scm-4108-secrets   Opaque   3      15s
+
+=== Step 10: Post-Rollout Health Check via Port-Forward ===
+Post-rollout GET /health -> HTTP 200: {"status":"healthy","service":"Booking Management","assignmentNumber":4108,"project":"Events"}
+
+=== Kubernetes Deployment & Rolling Update Verification Succeeded ===

@@ -12,6 +12,7 @@ cd "${REPO_ROOT}"
 
 NAMESPACE="${K8S_NAMESPACE:-scm-4108}"
 KIND_CLUSTER_NAME="${KIND_CLUSTER_NAME:-scm-4108}"
+KUBE_CONTEXT="kind-${KIND_CLUSTER_NAME}"
 IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
 BOOKING_IMAGE="scm-4108-booking-service:${IMAGE_TAG}"
 CAPACITY_IMAGE="scm-4108-capacity-service:${IMAGE_TAG}"
@@ -94,34 +95,41 @@ if ! kind get clusters | grep -qx "${KIND_CLUSTER_NAME}"; then
 fi
 kind load docker-image "${CAPACITY_IMAGE}" "${BOOKING_IMAGE}" --name "${KIND_CLUSTER_NAME}"
 
-log "Stage 7: Deploy to Kubernetes Namespace (${NAMESPACE})"
-kubectl apply -f k8s/namespace.yaml
+log "Stage 7: Deploy to Kubernetes Namespace (${NAMESPACE}) on ${KUBE_CONTEXT}"
+CURRENT_CONTEXT="$(kubectl config current-context)"
+if [[ "${CURRENT_CONTEXT}" != "${KUBE_CONTEXT}" ]]; then
+  echo "ERROR: Refusing to deploy to unexpected context '${CURRENT_CONTEXT}' (expected local '${KUBE_CONTEXT}')." >&2
+  exit 6
+fi
+KUBECTL=(kubectl --context "${KUBE_CONTEXT}")
 
-if ! kubectl -n "${NAMESPACE}" get secret "${SECRET_NAME}" >/dev/null 2>&1; then
+"${KUBECTL[@]}" apply -f k8s/namespace.yaml
+
+if ! "${KUBECTL[@]}" -n "${NAMESPACE}" get secret "${SECRET_NAME}" >/dev/null 2>&1; then
   if [[ -z "${JWT_SECRET_KEY:-}" ]]; then
     echo "ERROR: Secret '${SECRET_NAME}' does not exist and JWT_SECRET_KEY env var is not set." >&2
     echo "Create it at runtime or export JWT_SECRET_KEY (>= 32 bytes) before running ci-cd.sh." >&2
     exit 5
   fi
-  kubectl -n "${NAMESPACE}" create secret generic "${SECRET_NAME}" \
+  "${KUBECTL[@]}" -n "${NAMESPACE}" create secret generic "${SECRET_NAME}" \
     --from-literal=JWT_SECRET_KEY="${JWT_SECRET_KEY}" \
     --from-literal=JWT_ISSUER="${JWT_ISSUER:-scm-4108-auth}" \
     --from-literal=JWT_AUDIENCE="${JWT_AUDIENCE:-scm-4108-api}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+    --dry-run=client -o yaml | "${KUBECTL[@]}" apply -f -
 else
   echo "Secret '${SECRET_NAME}' already exists in namespace '${NAMESPACE}'."
 fi
 
-kubectl apply -f k8s/capacity-deployment.yaml
-kubectl apply -f k8s/booking-deployment.yaml
+"${KUBECTL[@]}" apply -f k8s/capacity-deployment.yaml
+"${KUBECTL[@]}" apply -f k8s/booking-deployment.yaml
 
-kubectl -n "${NAMESPACE}" set image deployment/capacity-service "capacity-service=${CAPACITY_IMAGE}"
-kubectl -n "${NAMESPACE}" set image deployment/booking-service "booking-service=${BOOKING_IMAGE}"
+"${KUBECTL[@]}" -n "${NAMESPACE}" set image deployment/capacity-service "capacity-service=${CAPACITY_IMAGE}"
+"${KUBECTL[@]}" -n "${NAMESPACE}" set image deployment/booking-service "booking-service=${BOOKING_IMAGE}"
 
 log "Stage 8: Wait for Rollout & Verify Cluster State"
-kubectl -n "${NAMESPACE}" rollout status deployment/capacity-service --timeout=120s
-kubectl -n "${NAMESPACE}" rollout status deployment/booking-service --timeout=120s
+"${KUBECTL[@]}" -n "${NAMESPACE}" rollout status deployment/capacity-service --timeout=120s
+"${KUBECTL[@]}" -n "${NAMESPACE}" rollout status deployment/booking-service --timeout=120s
 
-kubectl -n "${NAMESPACE}" get pods,svc,deployments,secrets
+"${KUBECTL[@]}" -n "${NAMESPACE}" get pods,svc,deployments,secrets
 
 log "SCM-4108 CI/CD Pipeline Succeeded (log saved to ${LOG_FILE})"

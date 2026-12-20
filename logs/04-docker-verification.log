@@ -1,0 +1,51 @@
+=== SCM-4108 Docker Container Verification ===
+Timestamp (UTC): 2026-12-20T23:23:17.7077163+00:00
+
+=== Docker Images ===
+REPOSITORY                  TAG       IMAGE ID       SIZE
+scm-4108-booking-service    1.0.0     81d55aa70651   340MB
+scm-4108-capacity-service   1.0.0     f6bb6a0ca45a   324MB
+
+=== Starting Service B Container (scm-4108-capacity-verify) on scm-4108-verify-net ===
+Container ID: bb7a12984cf3134ee3eee60680620be3ee2de10ad21667fca376e2d1975aceb5
+=== Starting Service A Container (scm-4108-booking-verify) on scm-4108-verify-net ===
+Container ID: 7917f398c7d1481ee88471b2db4f2df97d3b91867a48ed2e5e7925e8e9aa788e
+
+=== Running Containers ===
+NAMES                      IMAGE                             STATUS         PORTS
+scm-4108-booking-verify    scm-4108-booking-service:1.0.0    Up 1 second    127.0.0.1:28080->8080/tcp, 127.0.0.1:28081->8081/tcp
+scm-4108-capacity-verify   scm-4108-capacity-service:1.0.0   Up 1 second    50051/tcp
+scm-4108-control-plane     kindest/node:v1.37.0              Up 5 minutes   127.0.0.1:65499->6443/tcp
+
+=== Interservice Verification (REST -> gRPC -> SOAP -> JWT RBAC) ===
+GET /health -> HTTP 200: {"status":"healthy","service":"Booking Management","assignmentNumber":4108,"project":"Events"}
+GET /api/bookings (no JWT) -> HTTP 401: {"error":"Unauthorized","message":"A valid Bearer JWT access token is required.","statusCode":401}
+POST /api/bookings (User, seats=2) -> HTTP 201: {"id":"BKG-D5221B6B","resourceId":"4108-R1","customerName":"Docker Verifier","seats":2,"status":"Active","createdAtUtc":"2026-12-20T23:23:20.7348788+00:00","updatedAtUtc":"2026-12-20T23:23:20.7348788+00:00","remainingCapacity":4126,"message":"Booking created."}
+DELETE /api/bookings/BKG-D5221B6B (User) -> HTTP 403: {"error":"Forbidden","message":"Administrator role (\u0027Admin\u0027) is required for this operation.","statusCode":403}
+SOAP GetAvailability (4108-R1, reflects container REST->gRPC booking) -> HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4108.local/events/availability"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4108-R1</ResourceId><InitialCapacity>4128</InitialCapacity><ReservedSeats>2</ReservedSeats><RemainingCapacity>4126</RemainingCapacity></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+SOAP GetAvailability (4108-INVALID) ->
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:Client</faultcode><faultstring>Resource '4108-INVALID' was not found.</faultstring></s:Fault></s:Body></s:Envelope>
+HTTP 500
+PUT /api/bookings/BKG-D5221B6B (Admin, seats=3) -> HTTP 200: {"id":"BKG-D5221B6B","resourceId":"4108-R1","customerName":"Docker Verifier","seats":3,"status":"Active","createdAtUtc":"2026-12-20T23:23:20.7348788+00:00","updatedAtUtc":"2026-12-20T23:23:21.0199896+00:00","remainingCapacity":4125,"message":"Booking updated."}
+DELETE /api/bookings/BKG-D5221B6B (Admin) -> HTTP 200: {"id":"BKG-D5221B6B","resourceId":"4108-R1","customerName":"Docker Verifier","seats":3,"status":"Cancelled","createdAtUtc":"2026-12-20T23:23:20.7348788+00:00","updatedAtUtc":"2026-12-20T23:23:21.0444862+00:00","remainingCapacity":4128,"message":"Booking cancelled."}
+POST /api/admin/reset (Admin) -> HTTP 200: {"message":"Both Booking Management and Ticket Capacity services were reset to initial configuration.","bookingsCleared":true,"resources":[{"resourceId":"4108-R1","initialCapacity":4128,"reservedSeats":0,"remainingCapacity":4128},{"resourceId":"4108-R2","initialCapacity":4133,"reservedSeats":0,"remainingCapacity":4133},{"resourceId":"4108-R3","initialCapacity":4138,"reservedSeats":0,"remainingCapacity":4138}]}
+
+=== Service B Container gRPC Logs (tail) ===
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Reserved 2 seat(s) for BKG-D5221B6B on 4108-R1. Remaining: 4126
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'NotFound' with detail 'Resource '4108-INVALID' was not found.' raised.
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Adjusted BKG-D5221B6B to 3 seat(s) on 4108-R1. Remaining: 4125
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Released BKG-D5221B6B on 4108-R1. Remaining: 4128
+info: Scm4108.CapacityService.Services.CapacityGrpcService[0]
+      Capacity store reset to assignment-config.json initial values (3 resources).
+
+=== Docker Container Verification Succeeded ===
