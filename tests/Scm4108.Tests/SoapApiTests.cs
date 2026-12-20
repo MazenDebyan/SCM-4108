@@ -25,6 +25,7 @@ public sealed class SoapApiTests
             .WithWebHostBuilder(builder =>
             {
                 builder.UseSetting("CapacityService:GrpcUrl", grpcUrl);
+                TestJwtHelper.ConfigureTestJwt(builder);
             });
 
     private static HttpRequestMessage BuildSoapRequest(string resourceId)
@@ -80,6 +81,7 @@ public sealed class SoapApiTests
         using var client = factory.CreateClient();
 
         // Create a REST booking of 3 seats on 4108-R1 (4128 -> 4125)
+        TestJwtHelper.SetBearerToken(client, TestJwtHelper.CreateUserToken());
         var createRes = await client.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest("4108-R1", "SOAP Verifier", 3));
         Assert.Equal(HttpStatusCode.Created, createRes.StatusCode);

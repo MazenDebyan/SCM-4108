@@ -26,7 +26,18 @@ public sealed class WebSocketApiTests
             .WithWebHostBuilder(builder =>
             {
                 builder.UseSetting("CapacityService:GrpcUrl", grpcUrl);
+                TestJwtHelper.ConfigureTestJwt(builder);
             });
+
+    private static Microsoft.AspNetCore.TestHost.WebSocketClient CreateAuthorizedWsClient(
+        WebApplicationFactory<BookingProgram> factory,
+        string? token = null)
+    {
+        var wsClient = factory.Server.CreateWebSocketClient();
+        wsClient.ConfigureRequest = req =>
+            req.Headers.Authorization = $"Bearer {token ?? TestJwtHelper.CreateUserToken()}";
+        return wsClient;
+    }
 
     private static async Task SendTextAsync(WebSocket ws, string text)
     {
@@ -57,7 +68,7 @@ public sealed class WebSocketApiTests
         using var factory = CreateFactory(capacity.Address);
         using var _ = factory.CreateClient(); // Ensures test server starts.
 
-        var wsClient = factory.Server.CreateWebSocketClient();
+        var wsClient = CreateAuthorizedWsClient(factory);
         using var ws = await wsClient.ConnectAsync(new Uri("ws://localhost/ws/events"), CancellationToken.None);
 
         // 1. Invalid JSON
@@ -101,8 +112,9 @@ public sealed class WebSocketApiTests
         await using var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateFactory(capacity.Address);
         using var http = factory.CreateClient();
+        TestJwtHelper.SetBearerToken(http, TestJwtHelper.CreateAdminToken());
 
-        var wsClient = factory.Server.CreateWebSocketClient();
+        var wsClient = CreateAuthorizedWsClient(factory);
         using var wsR1 = await wsClient.ConnectAsync(new Uri("ws://localhost/ws/events"), CancellationToken.None);
         using var wsR2 = await wsClient.ConnectAsync(new Uri("ws://localhost/ws/events"), CancellationToken.None);
 
@@ -180,6 +192,7 @@ public sealed class WebSocketApiTests
         await using var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateFactory(capacity.Address);
         using var client = factory.CreateClient();
+        TestJwtHelper.SetBearerToken(client, TestJwtHelper.CreateUserToken());
 
         var res = await client.GetAsync("/ws/events");
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);

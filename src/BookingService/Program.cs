@@ -1,10 +1,13 @@
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using CoreWCF;
 using CoreWCF.Configuration;
 using CoreWCF.Description;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scm4108.BookingService.Configuration;
 using Scm4108.BookingService.Models;
@@ -47,9 +50,83 @@ if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URL
 }
 
 var assignmentConfig = AssignmentConfig.Load();
+var jwtSettings = JwtSettings.Load(builder.Configuration);
 builder.Services.AddSingleton(assignmentConfig);
+builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddSingleton<BookingStore>();
 builder.Services.AddSingleton<BookingWebSocketHub>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = true;
+        options.RequireHttpsMetadata = false; // Local/internal HTTP only per assignment guidance.
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtSettings.GetSigningKeyBytes()),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            RequireSignedTokens = true,
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                // Allow ?access_token= query parameter only for WebSocket handshake requests
+                // when clients cannot send an Authorization header.
+                if (context.Request.Path.StartsWithSegments("/ws/events", StringComparison.OrdinalIgnoreCase) &&
+                    !context.Request.Headers.ContainsKey("Authorization"))
+                {
+                    var accessToken = context.Request.Query["access_token"];
+                    if (!string.IsNullOrWhiteSpace(accessToken))
+                    {
+                        context.Token = accessToken;
+                    }
+                }
+
+                return Task.CompletedTask;
+            },
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                if (!context.Response.HasStarted)
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    context.Response.ContentType = "application/json";
+                    var detail = string.IsNullOrWhiteSpace(context.ErrorDescription)
+                        ? "A valid Bearer JWT access token is required."
+                        : context.ErrorDescription;
+                    var payload = JsonSerializer.Serialize(
+                        new ErrorResponse("Unauthorized", detail, StatusCodes.Status401Unauthorized),
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                    await context.Response.WriteAsync(payload);
+                }
+            },
+            OnForbidden = async context =>
+            {
+                if (!context.Response.HasStarted)
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    context.Response.ContentType = "application/json";
+                    var payload = JsonSerializer.Serialize(
+                        new ErrorResponse("Forbidden", "Administrator role ('Admin') is required for this operation.", StatusCodes.Status403Forbidden),
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                    await context.Response.WriteAsync(payload);
+                }
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddGrpcClient<TicketCapacity.TicketCapacityClient>(options =>
 {
@@ -95,6 +172,26 @@ builder.Services.AddSwaggerGen(options =>
 
     options.SchemaFilter<BookingSchemaExamplesFilter>();
     options.OperationFilter<BookingOperationExamplesFilter>();
+
+    var bearerScheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "Enter a valid HS256 JWT access token (e.g., generated via scripts/generate-token.sh). Format: Bearer {token}",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Reference = new OpenApiReference
+        {
+            Type = ReferenceType.SecurityScheme,
+            Id = "Bearer"
+        }
+    };
+    options.AddSecurityDefinition("Bearer", bearerScheme);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        { bearerScheme, Array.Empty<string>() }
+    });
 
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -156,6 +253,9 @@ app.UseSwaggerUI(options =>
     options.RoutePrefix = "swagger";
 });
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseWebSockets();
 
 app.Map("/ws/events", async (HttpContext context, BookingWebSocketHub hub) =>
@@ -169,7 +269,7 @@ app.Map("/ws/events", async (HttpContext context, BookingWebSocketHub hub) =>
 
     using var socket = await context.WebSockets.AcceptWebSocketAsync();
     await hub.HandleConnectionAsync(socket, context.RequestAborted);
-});
+}).RequireAuthorization();
 
 app.MapGet("/health", (AssignmentConfig cfg) => Results.Ok(new
 {

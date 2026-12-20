@@ -39,7 +39,15 @@ public sealed class BookingApiTests : IAsyncLifetime
             .WithWebHostBuilder(builder =>
             {
                 builder.UseSetting("CapacityService:GrpcUrl", _capacity.Address);
+                TestJwtHelper.ConfigureTestJwt(builder);
             });
+
+    private HttpClient CreateAuthenticatedClient(WebApplicationFactory<BookingProgram> factory, string role = "Admin")
+    {
+        var client = factory.CreateClient();
+        TestJwtHelper.SetBearerToken(client, TestJwtHelper.CreateToken(role: role));
+        return client;
+    }
 
     [Fact]
     public void SharedAssignmentConfig_MatchesBetweenServiceAAndServiceB()
@@ -79,7 +87,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task CrudLifecycle_PostGetPutDelete_WorksEndToEnd()
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         // POST (201 Created + Location header)
         var createRes = await client.PostAsJsonAsync("/api/bookings",
@@ -145,7 +153,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task Post_ValidSeatBoundaries_Returns201(int seats)
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         var res = await client.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest("4108-R3", "Boundary User", seats));
@@ -163,7 +171,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task Post_InvalidSeatCounts_Returns400_AndCreatesNoBooking(int seats)
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         var res = await client.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest("4108-R1", "Invalid User", seats));
@@ -183,7 +191,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task Put_InvalidSeatCounts_Returns400_AndLeavesBookingUnchanged(int invalidSeats)
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         var createRes = await client.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest("4108-R1", "Original Name", 2));
@@ -210,7 +218,7 @@ public sealed class BookingApiTests : IAsyncLifetime
         int seats)
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         var res = await client.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest(resourceId, customerName, seats));
@@ -224,7 +232,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task Post_MalformedJson_Returns400WithErrorResponse()
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         var content = new StringContent("{ invalid json", Encoding.UTF8, "application/json");
         var res = await client.PostAsync("/api/bookings", content);
@@ -238,7 +246,7 @@ public sealed class BookingApiTests : IAsyncLifetime
     public async Task UnknownBookingId_Returns404ForGetPutAndDelete()
     {
         using var factory = CreateFactory();
-        using var client = factory.CreateClient();
+        using var client = CreateAuthenticatedClient(factory);
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/bookings/BKG-MISSING")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync("/api/bookings/BKG-MISSING",
@@ -265,6 +273,9 @@ public sealed class BookingApiTests : IAsyncLifetime
                     paths.TryGetProperty("/api/bookings", out bookingsPath));
         Assert.True(paths.TryGetProperty("/api/Bookings/{id}", out _) ||
                     paths.TryGetProperty("/api/bookings/{id}", out _));
+
+        // Verify Bearer security scheme exists
+        Assert.True(root.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("Bearer", out _));
 
         // Verify POST request example exists
         var postContent = bookingsPath.GetProperty("post")

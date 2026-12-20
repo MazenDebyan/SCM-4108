@@ -37,6 +37,7 @@ public sealed class BookingCapacityIntegrationTests
             .WithWebHostBuilder(builder =>
             {
                 builder.UseSetting("CapacityService:GrpcUrl", grpcUrl);
+                TestJwtHelper.ConfigureTestJwt(builder);
                 if (overrideConfig is not null)
                 {
                     builder.ConfigureServices(services =>
@@ -96,12 +97,19 @@ public sealed class BookingCapacityIntegrationTests
         return (capCfg, bkgCfg);
     }
 
+    private static HttpClient CreateAdminClient(WebApplicationFactory<BookingProgram> factory)
+    {
+        var client = factory.CreateClient();
+        TestJwtHelper.SetBearerToken(client, TestJwtHelper.CreateAdminToken());
+        return client;
+    }
+
     [Fact]
     public async Task EndToEnd_ReserveAdjustMoveRelease_UpdatesServiceBCapacityAccurately()
     {
         await using var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateBookingFactory(capacity.Address);
-        using var http = factory.CreateClient();
+        using var http = CreateAdminClient(factory);
 
         // POST 2 seats on 4108-R1 -> remaining 4126
         var postRes = await http.PostAsJsonAsync("/api/bookings",
@@ -154,7 +162,7 @@ public sealed class BookingCapacityIntegrationTests
         var (capCfg, bkgCfg) = CreateSmallPairedConfigs(r1Capacity: 4, r2Capacity: 2, maxSeats: 3);
         await using var capacity = await LiveCapacityServer.StartAsync(capCfg);
         using var factory = CreateBookingFactory(capacity.Address, bkgCfg);
-        using var http = factory.CreateClient();
+        using var http = CreateAdminClient(factory);
 
         // Book 3 seats on R1 -> remaining 1
         var b1Res = await http.PostAsJsonAsync("/api/bookings",
@@ -194,7 +202,7 @@ public sealed class BookingCapacityIntegrationTests
     {
         await using var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateBookingFactory(capacity.Address);
-        using var http = factory.CreateClient();
+        using var http = CreateAdminClient(factory);
 
         var postRes = await http.PostAsJsonAsync("/api/bookings",
             new CreateBookingRequest("4108-R1", "Edge Case User", 2));
@@ -235,7 +243,7 @@ public sealed class BookingCapacityIntegrationTests
     {
         var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateBookingFactory(capacity.Address);
-        using var http = factory.CreateClient();
+        using var http = CreateAdminClient(factory);
 
         // Create one booking while Service B is online
         var initialRes = await http.PostAsJsonAsync("/api/bookings",
@@ -279,7 +287,7 @@ public sealed class BookingCapacityIntegrationTests
     {
         await using var capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
         using var factory = CreateBookingFactory(capacity.Address);
-        using var http = factory.CreateClient();
+        using var http = CreateAdminClient(factory);
 
         await http.PostAsJsonAsync("/api/bookings", new CreateBookingRequest("4108-R1", "Guest 1", 3));
         await http.PostAsJsonAsync("/api/bookings", new CreateBookingRequest("4108-R2", "Guest 2", 2));

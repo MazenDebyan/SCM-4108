@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Scm4108.BookingService.Models;
 using Scm4108.BookingService.Services;
@@ -5,8 +6,11 @@ using Scm4108.BookingService.Services;
 namespace Scm4108.BookingService.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/[controller]")]
 [Produces("application/json")]
+[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
 public sealed class AdminController : ControllerBase
 {
     private readonly BookingStore _store;
@@ -25,7 +29,7 @@ public sealed class AdminController : ControllerBase
 
     /// <summary>
     /// Resets both Service B ticket capacities (via gRPC) and Service A bookings back to assignment-config.json defaults.
-    /// (Will be restricted to Admin JWT role in Phase 7.)
+    /// Restricted to authenticated users with the Admin role.
     /// </summary>
     [HttpPost("reset")]
     [ProducesResponseType(typeof(ResetResponse), StatusCodes.Status200OK)]
