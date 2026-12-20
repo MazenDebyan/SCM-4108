@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+option csharp_namespace = "Scm4108.Contracts.Capacity";
+
+package capacity.v1;
+
+// Ticket Capacity gRPC service exposed by Service B.
+service TicketCapacity {
+  // Returns the current availability for a single event resource.
+  rpc GetAvailability (GetAvailabilityRequest) returns (AvailabilityResponse);
+
+  // Reserves seats for a new booking.
+  rpc ReserveCapacity (ReserveCapacityRequest) returns (CapacityOperationResponse);
+
+  // Adjusts the seat count (and optionally resource) for an existing active booking.
+  rpc AdjustCapacity (AdjustCapacityRequest) returns (CapacityOperationResponse);
+
+  // Releases seats for an active booking. Rejects duplicate releases.
+  rpc ReleaseCapacity (ReleaseCapacityRequest) returns (CapacityOperationResponse);
+
+  // Resets all resource capacities and reservation records to assignment-config.json defaults.
+  rpc ResetCapacity (ResetCapacityRequest) returns (ResetCapacityResponse);
+}
+
+message GetAvailabilityRequest {
+  string resource_id = 1;
+}
+
+message AvailabilityResponse {
+  string resource_id = 1;
+  int32 initial_capacity = 2;
+  int32 reserved_seats = 3;
+  int32 remaining_capacity = 4;
+}
+
+message ReserveCapacityRequest {
+  string booking_id = 1;
+  string resource_id = 2;
+  int32 seats = 3;
+}
+
+message AdjustCapacityRequest {
+  string booking_id = 1;
+  string resource_id = 2;
+  int32 new_seats = 3;
+}
+
+message ReleaseCapacityRequest {
+  string booking_id = 1;
+}
+
+message CapacityOperationResponse {
+  bool success = 1;
+  string message = 2;
+  string booking_id = 3;
+  string resource_id = 4;
+  int32 reserved_seats = 5;
+  int32 remaining_capacity = 6;
+}
+
+message ResetCapacityRequest {}
+
+message ResetCapacityResponse {
+  bool success = 1;
+  repeated AvailabilityResponse resources = 2;
+}

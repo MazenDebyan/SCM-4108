@@ -1,0 +1,29 @@
+{
+  "studentIdLastFour": "4107",
+  "assignmentNumber": 4108,
+  "project": "Events",
+  "serviceA": "Booking Management",
+  "serviceB": "Ticket Capacity",
+  "namespace": "scm-4108",
+  "businessRule": {
+    "description": "Reserve no more than 3 seats per booking.",
+    "maxSeatsPerBooking": 3
+  },
+  "resources": [
+    {
+      "resourceId": "4108-R1",
+      "name": "Event Hall A",
+      "initialCapacity": 4128
+    },
+    {
+      "resourceId": "4108-R2",
+      "name": "Event Hall B",
+      "initialCapacity": 4133
+    },
+    {
+      "resourceId": "4108-R3",
+      "name": "Event Hall C",
+      "initialCapacity": 4138
+    }
+  ]
+}

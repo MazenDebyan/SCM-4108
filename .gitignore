@@ -1,0 +1,29 @@
+# .NET build outputs
+bin/
+obj/
+out/
+TestResults/
+*.user
+*.suo
+*.cache
+*.nupkg
+
+# Local IDE / OS files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets and runtime configuration (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+k8s/secret.yaml
+k8s/*.secret.yaml
+secrets/
+*.pfx
+*.key
+*.pem
+*.token
+tokens.json
