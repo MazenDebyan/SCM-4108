@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capacity-service
+  namespace: scm-4108
+  labels:
+    app: capacity-service
+    app.kubernetes.io/part-of: scm-4108
+    version: "1.0.0"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: capacity-service
+  template:
+    metadata:
+      labels:
+        app: capacity-service
+        app.kubernetes.io/part-of: scm-4108
+    spec:
+      containers:
+        - name: capacity-service
+          image: scm-4108-capacity-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: CAPACITY_GRPC_PORT
+              value: "50051"
+            - name: ASSIGNMENT_CONFIG_PATH
+              value: "/app/assignment-config.json"
+          readinessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+# Internal-only ClusterIP Service for gRPC (keep gRPC internal; use kubectl port-forward for local testing).
+apiVersion: v1
+kind: Service
+metadata:
+  name: capacity-service
+  namespace: scm-4108
+  labels:
+    app: capacity-service
+    app.kubernetes.io/part-of: scm-4108
+spec:
+  type: ClusterIP
+  selector:
+    app: capacity-service
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+      protocol: TCP

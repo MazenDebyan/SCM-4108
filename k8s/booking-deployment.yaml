@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: scm-4108
+  labels:
+    app: booking-service
+    app.kubernetes.io/part-of: scm-4108
+    version: "1.0.0"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+        app.kubernetes.io/part-of: scm-4108
+    spec:
+      containers:
+        - name: booking-service
+          image: scm-4108-booking-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: soap
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: BOOKING_HTTP_PORT
+              value: "8080"
+            - name: BOOKING_SOAP_PORT
+              value: "8081"
+            - name: CAPACITY_GRPC_URL
+              value: "http://capacity-service:50051"
+            - name: ASSIGNMENT_CONFIG_PATH
+              value: "/app/assignment-config.json"
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4108-secrets
+                  key: JWT_SECRET_KEY
+            - name: JWT_ISSUER
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4108-secrets
+                  key: JWT_ISSUER
+            - name: JWT_AUDIENCE
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4108-secrets
+                  key: JWT_AUDIENCE
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+# ClusterIP Service keeping REST/WS and internal SOAP inside the cluster.
+# Use local kubectl port-forward for testing:
+#   kubectl -n scm-4108 port-forward svc/booking-service 8080:8080 8081:8081
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+  namespace: scm-4108
+  labels:
+    app: booking-service
+    app.kubernetes.io/part-of: scm-4108
+spec:
+  type: ClusterIP
+  selector:
+    app: booking-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: soap
+      port: 8081
+      targetPort: 8081
+      protocol: TCP

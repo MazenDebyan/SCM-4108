@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scm-4108
+  labels:
+    app.kubernetes.io/part-of: scm-4108
+    assignment-number: "4108"

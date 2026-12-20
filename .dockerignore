@@ -1,0 +1,22 @@
+# Ignore build artifacts, VCS metadata, local env files, and secrets
+.git
+.gitignore
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+.vs/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+k8s/secret.yaml
+k8s/*.secret.yaml
+secrets/
+logs/
+*.pfx
+*.key
+*.pem
+*.token
+tokens.json
