@@ -49,6 +49,7 @@ if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URL
 var assignmentConfig = AssignmentConfig.Load();
 builder.Services.AddSingleton(assignmentConfig);
 builder.Services.AddSingleton<BookingStore>();
+builder.Services.AddSingleton<BookingWebSocketHub>();
 
 builder.Services.AddGrpcClient<TicketCapacity.TicketCapacityClient>(options =>
 {
@@ -153,6 +154,21 @@ app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/swagger/v1/swagger.json", $"SCM-{assignmentConfig.AssignmentNumber} Booking API v1");
     options.RoutePrefix = "swagger";
+});
+
+app.UseWebSockets();
+
+app.Map("/ws/events", async (HttpContext context, BookingWebSocketHub hub) =>
+{
+    if (!context.WebSockets.IsWebSocketRequest)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsync("WebSocket connection expected.");
+        return;
+    }
+
+    using var socket = await context.WebSockets.AcceptWebSocketAsync();
+    await hub.HandleConnectionAsync(socket, context.RequestAborted);
 });
 
 app.MapGet("/health", (AssignmentConfig cfg) => Results.Ok(new

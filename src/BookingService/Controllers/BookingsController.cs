@@ -12,17 +12,20 @@ public sealed class BookingsController : ControllerBase
 {
     private readonly BookingStore _store;
     private readonly CapacityClient _capacityClient;
+    private readonly BookingWebSocketHub _wsHub;
     private readonly AssignmentConfig _config;
     private readonly ILogger<BookingsController> _logger;
 
     public BookingsController(
         BookingStore store,
         CapacityClient capacityClient,
+        BookingWebSocketHub wsHub,
         AssignmentConfig config,
         ILogger<BookingsController> logger)
     {
         _store = store;
         _capacityClient = capacityClient;
+        _wsHub = wsHub;
         _config = config;
         _logger = logger;
     }
@@ -69,6 +72,15 @@ public sealed class BookingsController : ControllerBase
         _logger.LogInformation(
             "Created booking {BookingId} for {ResourceId} ({Seats} seat(s)). Remaining capacity: {Remaining}.",
             result.Booking.Id, result.Booking.ResourceId, result.Booking.Seats, reserve.RemainingCapacity);
+
+        await _wsHub.PublishAsync(
+            new BookingEvent(
+                result.Booking.Id,
+                result.Booking.ResourceId,
+                "BOOKING_CREATED",
+                reserve.RemainingCapacity,
+                DateTimeOffset.UtcNow),
+            cancellationToken);
 
         var response = BookingResponse.FromSnapshot(result.Booking, reserve.RemainingCapacity, result.Message);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
@@ -164,6 +176,31 @@ public sealed class BookingsController : ControllerBase
             "Updated booking {BookingId} to {ResourceId} ({Seats} seat(s)). Remaining capacity: {Remaining}.",
             result.Booking.Id, result.Booking.ResourceId, result.Booking.Seats, adjust.RemainingCapacity);
 
+        await _wsHub.PublishAsync(
+            new BookingEvent(
+                result.Booking.Id,
+                result.Booking.ResourceId,
+                "BOOKING_UPDATED",
+                adjust.RemainingCapacity,
+                DateTimeOffset.UtcNow),
+            cancellationToken);
+
+        if (!string.Equals(existing.ResourceId, result.Booking.ResourceId, StringComparison.Ordinal))
+        {
+            var oldAvail = await _capacityClient.GetAvailabilityAsync(existing.ResourceId, cancellationToken);
+            if (oldAvail.Success)
+            {
+                await _wsHub.PublishAsync(
+                    new BookingEvent(
+                        result.Booking.Id,
+                        existing.ResourceId,
+                        "BOOKING_UPDATED",
+                        oldAvail.RemainingCapacity,
+                        DateTimeOffset.UtcNow),
+                    cancellationToken);
+            }
+        }
+
         return Ok(BookingResponse.FromSnapshot(result.Booking, adjust.RemainingCapacity, result.Message));
     }
 
@@ -211,6 +248,15 @@ public sealed class BookingsController : ControllerBase
         _logger.LogInformation(
             "Cancelled booking {BookingId} for {ResourceId}. Remaining capacity: {Remaining}.",
             result.Booking.Id, result.Booking.ResourceId, release.RemainingCapacity);
+
+        await _wsHub.PublishAsync(
+            new BookingEvent(
+                result.Booking.Id,
+                result.Booking.ResourceId,
+                "BOOKING_CANCELLED",
+                release.RemainingCapacity,
+                DateTimeOffset.UtcNow),
+            cancellationToken);
 
         return Ok(BookingResponse.FromSnapshot(result.Booking, release.RemainingCapacity, result.Message));
     }
