@@ -1,0 +1,21 @@
+
+==================================================================
+[2026-12-20T22:08:08Z] SCM-4108 CI/CD Pipeline Start
+==================================================================
+Repository : /mnt/c/Mazen/college/Project/SCM-4108-backup/SCM-4108
+Branch     : main
+Commit     : 4a00290e4f89be28fd0b82870f76ee080c86032c
+Image tag  : 4a00290
+Namespace  : scm-4108
+Kind name  : scm-4108
+Log file   : /mnt/c/Mazen/college/Project/SCM-4108-backup/SCM-4108/logs/ci-cd-20261220T220808Z.log
+
+==================================================================
+[2026-12-20T22:08:09Z] Stage 1: Verify required tools
+==================================================================
+  [OK] git -> /usr/bin/git
+  [MISSING] dotnet
+  [MISSING] docker
+  [MISSING] kubectl
+  [MISSING] kind
+ERROR: One or more required tools are missing. Pipeline stopped before deployment.

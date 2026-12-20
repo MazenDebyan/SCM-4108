@@ -1,0 +1,40 @@
+=== SCM-4108 Live API, SOAP & JWT Security Verification ===
+Timestamp (UTC): 2026-12-20T22:17:00.0005357+00:00
+Endpoints: HTTP=http://127.0.0.1:18080  SOAP=http://127.0.0.1:18081/soap/availability  gRPC=http://127.0.0.1:15051 (ephemeral runtime secret, not logged)
+
+[1] GET /health -> HTTP 200
+{"status":"healthy","service":"Booking Management","assignmentNumber":4108,"project":"Events"}
+
+[2] GET /swagger/v1/swagger.json -> HTTP 200 (18222 bytes)
+    Updated docs/openapi.json with Bearer JWT security scheme.
+
+=== JWT Authentication Rejection Tests (Expect 401) ===
+  Missing token: HTTP 401 -> {"error":"Unauthorized","message":"A valid Bearer JWT access token is required.","statusCode":401}
+  Malformed token: HTTP 401 -> {"error":"Unauthorized","message":"A valid Bearer JWT access token is required.","statusCode":401}
+  Wrong signature: HTTP 401 -> {"error":"Unauthorized","message":"The signature key was not found","statusCode":401}
+  Expired token: HTTP 401 -> {"error":"Unauthorized","message":"The token expired at \u002712/20/2026 22:15:59\u0027","statusCode":401}
+  Wrong issuer: HTTP 401 -> {"error":"Unauthorized","message":"The issuer \u0027wrong-issuer\u0027 is invalid","statusCode":401}
+  Wrong audience: HTTP 401 -> {"error":"Unauthorized","message":"The audience \u0027wrong-audience\u0027 is invalid","statusCode":401}
+
+=== REST CRUD, Business Rule & RBAC Tests ===
+  POST seats=4 (User, expect 400): HTTP 400 -> {"error":"BusinessRuleViolation","message":"seats must be between 1 and 3 per booking.","statusCode":400}
+  POST seats=2 (User, expect 201): HTTP 201 -> {"id":"BKG-2C633039","resourceId":"4108-R1","customerName":"Live Verifier","seats":2,"status":"Active","createdAtUtc":"2026-12-20T22:17:02.720337+00:00","updatedAtUtc":"2026-12-20T22:17:02.720337+00:00","remainingCapacity":4126,"message":"Booking created."}
+  GET /BKG-2C633039 (User, expect 200): HTTP 200 -> {"id":"BKG-2C633039","resourceId":"4108-R1","customerName":"Live Verifier","seats":2,"status":"Active","createdAtUtc":"2026-12-20T22:17:02.720337+00:00","updatedAtUtc":"2026-12-20T22:17:02.720337+00:00","remainingCapacity":null,"message":null}
+  PUT /BKG-2C633039 (User, expect 403): HTTP 403 -> {"error":"Forbidden","message":"Administrator role (\u0027Admin\u0027) is required for this operation.","statusCode":403}
+  DELETE /BKG-2C633039 (User, expect 403): HTTP 403 -> {"error":"Forbidden","message":"Administrator role (\u0027Admin\u0027) is required for this operation.","statusCode":403}
+  POST /api/admin/reset (User, expect 403): HTTP 403 -> {"error":"Forbidden","message":"Administrator role (\u0027Admin\u0027) is required for this operation.","statusCode":403}
+
+=== SOAP 1.1 Internal Endpoint Tests ===
+  GET SOAP WSDL on public HTTP port (18080, expect 403): HTTP 403 -> SOAP endpoint is internal-only.
+  GET SOAP WSDL on internal SOAP port (18081, expect 200): HTTP 200 (1899 bytes)
+  POST SOAP GetAvailability (4108-R1, expect 200 with ReservedSeats=2, RemainingCapacity=4126): HTTP 200
+  <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4108.local/events/availability"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4108-R1</ResourceId><InitialCapacity>4128</InitialCapacity><ReservedSeats>2</ReservedSeats><RemainingCapacity>4126</RemainingCapacity></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+  POST SOAP GetAvailability (4108-INVALID, expect 500 SOAP Fault):
+  <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:Client</faultcode><faultstring xml:lang="en-US">Resource '4108-INVALID' was not found.</faultstring></s:Fault></s:Body></s:Envelope>
+HTTP 500
+
+=== Admin Mutations (PUT / DELETE / Duplicate DELETE / Reset) ===
+  PUT /BKG-2C633039 seats=3 (Admin, expect 200): HTTP 200 -> {"id":"BKG-2C633039","resourceId":"4108-R1","customerName":"Live Verifier Updated","seats":3,"status":"Active","createdAtUtc":"2026-12-20T22:17:02.720337+00:00","updatedAtUtc":"2026-12-20T22:17:03.2845643+00:00","remainingCapacity":4125,"message":"Booking updated."}
+  DELETE /BKG-2C633039 (Admin, expect 200): HTTP 200 -> {"id":"BKG-2C633039","resourceId":"4108-R1","customerName":"Live Verifier Updated","seats":3,"status":"Cancelled","createdAtUtc":"2026-12-20T22:17:02.720337+00:00","updatedAtUtc":"2026-12-20T22:17:03.3638854+00:00","remainingCapacity":4128,"message":"Booking cancelled."}
+  Duplicate DELETE /BKG-2C633039 (Admin, expect 409): HTTP 409 -> {"error":"Conflict","message":"Booking 'BKG-2C633039' has already been cancelled.","statusCode":409}
+  POST /api/admin/reset (Admin, expect 200): HTTP 200 -> {"message":"Both Booking Management and Ticket Capacity services were reset to initial configuration.","bookingsCleared":true,"resources":[{"resourceId":"4108-R1","initialCapacity":4128,"reservedSeats":0,"remainingCapacity":4128},{"resourceId":"4108-R2","initialCapacity":4133,"reservedSeats":0,"remainingCapacity":4133},{"resourceId":"4108-R3","initialCapacity":4138,"reservedSeats":0,"remainingCapacity":4138}]}

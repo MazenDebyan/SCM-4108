@@ -1,0 +1,13 @@
+=== SCM-4108 Live WebSocket Console Client Verification ===
+Timestamp (UTC): 2026-12-20T22:17:03.5626591+00:00
+Client: clients/WebSocketClient/Program.cs
+URL: ws://127.0.0.1:18080/ws/events  Resource: 4108-R1  Expected events on same connection: 3 (CREATED, UPDATED, CANCELLED)
+ExitCode: 
+Connecting to ws://127.0.0.1:18080/ws/events ...
+Connected.
+Sent subscribe: {"action":"subscribe","resourceId":"4108-R1"}
+[2026-12-20T22:17:00.7160669+00:00] {"type":"SUBSCRIBED","resourceId":"4108-R1","message":"Subscribed to resource \u00274108-R1\u0027."}
+[2026-12-20T22:17:02.7281371+00:00] {"transactionId":"BKG-2C633039","resourceId":"4108-R1","eventType":"BOOKING_CREATED","remainingCapacity":4126,"timestampUtc":"2026-12-20T22:17:02.7215523+00:00"}
+[2026-12-20T22:17:03.2849946+00:00] {"transactionId":"BKG-2C633039","resourceId":"4108-R1","eventType":"BOOKING_UPDATED","remainingCapacity":4125,"timestampUtc":"2026-12-20T22:17:03.2846144+00:00"}
+[2026-12-20T22:17:03.3643174+00:00] {"transactionId":"BKG-2C633039","resourceId":"4108-R1","eventType":"BOOKING_CANCELLED","remainingCapacity":4128,"timestampUtc":"2026-12-20T22:17:03.3639273+00:00"}
+Received 3 event(s) on the same open connection. Closing cleanly.

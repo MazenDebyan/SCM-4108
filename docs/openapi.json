@@ -1,562 +1,667 @@
 {
-  "openapi": "3.0.1",
-  "info": {
-    "title": "SCM-4108 Booking Management API",
-    "description": "REST API for the Events project (Assignment N=4108). Business rule: Reserve no more than 3 seats per booking.",
-    "version": "v1"
-  },
-  "paths": {
-    "/api/admin/reset": {
-      "post": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Resets both Service B ticket capacities (via gRPC) and Service A bookings back to assignment-config.json defaults.\r\n(Will be restricted to Admin JWT role in Phase 7.)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResetResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/bookings": {
-      "post": {
-        "tags": [
-          "Bookings"
-        ],
-        "summary": "Creates a new event seat booking after reserving capacity in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBookingRequest"
+    "openapi":  "3.0.1",
+    "info":  {
+                 "title":  "SCM-4108 Booking Management API",
+                 "description":  "REST API for the Events project (Assignment N=4108). Business rule: Reserve no more than 3 seats per booking.",
+                 "version":  "v1"
+             },
+    "paths":  {
+                  "/api/admin/reset":  {
+                                           "post":  {
+                                                        "tags":  [
+                                                                     "Admin"
+                                                                 ],
+                                                        "summary":  "Resets both Service B ticket capacities (via gRPC) and Service A bookings back to assignment-config.json defaults.\r\nRestricted to authenticated users with the Admin role.",
+                                                        "responses":  {
+                                                                          "401":  {
+                                                                                      "description":  "Unauthorized",
+                                                                                      "content":  {
+                                                                                                      "application/json":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                  }
+                                                                                  },
+                                                                          "403":  {
+                                                                                      "description":  "Forbidden",
+                                                                                      "content":  {
+                                                                                                      "application/json":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                  }
+                                                                                  },
+                                                                          "200":  {
+                                                                                      "description":  "OK",
+                                                                                      "content":  {
+                                                                                                      "application/json":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/ResetResponse"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                  }
+                                                                                  },
+                                                                          "503":  {
+                                                                                      "description":  "Service Unavailable",
+                                                                                      "content":  {
+                                                                                                      "application/json":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                  }
+                                                                                  }
+                                                                      }
+                                                    }
+                                       },
+                  "/api/bookings":  {
+                                        "post":  {
+                                                     "tags":  [
+                                                                  "Bookings"
+                                                              ],
+                                                     "summary":  "Creates a new event seat booking after reserving capacity in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
+                                                     "requestBody":  {
+                                                                         "content":  {
+                                                                                         "application/json":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/CreateBookingRequest"
+                                                                                                                             },
+                                                                                                                  "example":  {
+                                                                                                                                  "resourceId":  "4108-R1",
+                                                                                                                                  "customerName":  "Alex Rivera",
+                                                                                                                                  "seats":  2
+                                                                                                                              }
+                                                                                                              },
+                                                                                         "text/json":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/CreateBookingRequest"
+                                                                                                                      }
+                                                                                                       },
+                                                                                         "application/*+json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/CreateBookingRequest"
+                                                                                                                               }
+                                                                                                                }
+                                                                                     }
+                                                                     },
+                                                     "responses":  {
+                                                                       "401":  {
+                                                                                   "description":  "Unauthorized",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "201":  {
+                                                                                   "description":  "Created",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/BookingResponse"
+                                                                                                                                       },
+                                                                                                                            "example":  {
+                                                                                                                                            "id":  "BKG-A1B2C3D4",
+                                                                                                                                            "resourceId":  "4108-R1",
+                                                                                                                                            "customerName":  "Alex Rivera",
+                                                                                                                                            "seats":  2,
+                                                                                                                                            "status":  "Active",
+                                                                                                                                            "createdAtUtc":  "2026-12-20T20:00:00Z",
+                                                                                                                                            "updatedAtUtc":  "2026-12-20T20:00:00Z",
+                                                                                                                                            "remainingCapacity":  4126,
+                                                                                                                                            "message":  "Booking created."
+                                                                                                                                        }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "400":  {
+                                                                                   "description":  "Bad Request",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                       },
+                                                                                                                            "example":  {
+                                                                                                                                            "error":  "BusinessRuleViolation",
+                                                                                                                                            "message":  "seats must be between 1 and 3 per booking.",
+                                                                                                                                            "statusCode":  400
+                                                                                                                                        }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "409":  {
+                                                                                   "description":  "Conflict",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "503":  {
+                                                                                   "description":  "Service Unavailable",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               }
+                                                                   }
+                                                 },
+                                        "get":  {
+                                                    "tags":  [
+                                                                 "Bookings"
+                                                             ],
+                                                    "summary":  "Retrieves all bookings.",
+                                                    "responses":  {
+                                                                      "401":  {
+                                                                                  "description":  "Unauthorized",
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              }
+                                                                              },
+                                                                      "200":  {
+                                                                                  "description":  "OK",
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "type":  "array",
+                                                                                                                                          "items":  {
+                                                                                                                                                        "$ref":  "#/components/schemas/BookingResponse"
+                                                                                                                                                    }
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              }
+                                                                              }
+                                                                  }
+                                                }
+                                    },
+                  "/api/bookings/{id}":  {
+                                             "get":  {
+                                                         "tags":  [
+                                                                      "Bookings"
+                                                                  ],
+                                                         "summary":  "Retrieves a single booking by its identifier.",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "string"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "401":  {
+                                                                                       "description":  "Unauthorized",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "200":  {
+                                                                                       "description":  "OK",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/BookingResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Not Found",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   }
+                                                                       }
+                                                     },
+                                             "put":  {
+                                                         "tags":  [
+                                                                      "Bookings"
+                                                                  ],
+                                                         "summary":  "Updates an active booking after adjusting its reservation in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "string"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "requestBody":  {
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/UpdateBookingRequest"
+                                                                                                                                 },
+                                                                                                                      "example":  {
+                                                                                                                                      "resourceId":  "4108-R1",
+                                                                                                                                      "customerName":  "Alex Rivera",
+                                                                                                                                      "seats":  3
+                                                                                                                                  }
+                                                                                                                  },
+                                                                                             "text/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/UpdateBookingRequest"
+                                                                                                                          }
+                                                                                                           },
+                                                                                             "application/*+json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/UpdateBookingRequest"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                         }
+                                                                         },
+                                                         "responses":  {
+                                                                           "401":  {
+                                                                                       "description":  "Unauthorized",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "200":  {
+                                                                                       "description":  "OK",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/BookingResponse"
+                                                                                                                                           },
+                                                                                                                                "example":  {
+                                                                                                                                                "id":  "BKG-A1B2C3D4",
+                                                                                                                                                "resourceId":  "4108-R1",
+                                                                                                                                                "customerName":  "Alex Rivera",
+                                                                                                                                                "seats":  3,
+                                                                                                                                                "status":  "Active",
+                                                                                                                                                "createdAtUtc":  "2026-12-20T20:00:00Z",
+                                                                                                                                                "updatedAtUtc":  "2026-12-20T20:05:00Z",
+                                                                                                                                                "remainingCapacity":  4125,
+                                                                                                                                                "message":  "Booking updated."
+                                                                                                                                            }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "400":  {
+                                                                                       "description":  "Bad Request",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "403":  {
+                                                                                       "description":  "Forbidden",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Not Found",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "409":  {
+                                                                                       "description":  "Conflict",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   },
+                                                                           "503":  {
+                                                                                       "description":  "Service Unavailable",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   }
+                                                                                   }
+                                                                       }
+                                                     },
+                                             "delete":  {
+                                                            "tags":  [
+                                                                         "Bookings"
+                                                                     ],
+                                                            "summary":  "Cancels an active booking and releases its reserved capacity in Service B via gRPC.\r\nRepeating cancellation returns 409 Conflict without releasing capacity twice.",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "string"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "401":  {
+                                                                                          "description":  "Unauthorized",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "200":  {
+                                                                                          "description":  "OK",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/BookingResponse"
+                                                                                                                                              },
+                                                                                                                                   "example":  {
+                                                                                                                                                   "id":  "BKG-A1B2C3D4",
+                                                                                                                                                   "resourceId":  "4108-R1",
+                                                                                                                                                   "customerName":  "Alex Rivera",
+                                                                                                                                                   "seats":  3,
+                                                                                                                                                   "status":  "Cancelled",
+                                                                                                                                                   "createdAtUtc":  "2026-12-20T20:00:00Z",
+                                                                                                                                                   "updatedAtUtc":  "2026-12-20T20:10:00Z",
+                                                                                                                                                   "remainingCapacity":  4128,
+                                                                                                                                                   "message":  "Booking cancelled."
+                                                                                                                                               }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "403":  {
+                                                                                          "description":  "Forbidden",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Not Found",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "409":  {
+                                                                                          "description":  "Conflict",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      },
+                                                                              "503":  {
+                                                                                          "description":  "Service Unavailable",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        }
+                                         },
+                  "/health":  {
+                                  "get":  {
+                                              "tags":  [
+                                                           "Scm4108.BookingService"
+                                                       ],
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "OK"
+                                                                        }
+                                                            }
+                                          }
+                              }
               },
-              "example": {
-                "resourceId": "4108-R1",
-                "customerName": "Alex Rivera",
-                "seats": 2
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBookingRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateBookingRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingResponse"
-                },
-                "example": {
-                  "id": "BKG-A1B2C3D4",
-                  "resourceId": "4108-R1",
-                  "customerName": "Alex Rivera",
-                  "seats": 2,
-                  "status": "Active",
-                  "createdAtUtc": "2026-12-20T20:00:00Z",
-                  "updatedAtUtc": "2026-12-20T20:00:00Z",
-                  "remainingCapacity": 4126,
-                  "message": "Booking created."
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": "BusinessRuleViolation",
-                  "message": "seats must be between 1 and 3 per booking.",
-                  "statusCode": 400
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Bookings"
-        ],
-        "summary": "Retrieves all bookings.",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BookingResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/bookings/{id}": {
-      "get": {
-        "tags": [
-          "Bookings"
-        ],
-        "summary": "Retrieves a single booking by its identifier.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Bookings"
-        ],
-        "summary": "Updates an active booking after adjusting its reservation in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateBookingRequest"
-              },
-              "example": {
-                "resourceId": "4108-R1",
-                "customerName": "Alex Rivera",
-                "seats": 3
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateBookingRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateBookingRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingResponse"
-                },
-                "example": {
-                  "id": "BKG-A1B2C3D4",
-                  "resourceId": "4108-R1",
-                  "customerName": "Alex Rivera",
-                  "seats": 3,
-                  "status": "Active",
-                  "createdAtUtc": "2026-12-20T20:00:00Z",
-                  "updatedAtUtc": "2026-12-20T20:05:00Z",
-                  "remainingCapacity": 4125,
-                  "message": "Booking updated."
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Bookings"
-        ],
-        "summary": "Cancels an active booking and releases its reserved capacity in Service B via gRPC.\r\nRepeating cancellation returns 409 Conflict without releasing capacity twice.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingResponse"
-                },
-                "example": {
-                  "id": "BKG-A1B2C3D4",
-                  "resourceId": "4108-R1",
-                  "customerName": "Alex Rivera",
-                  "seats": 3,
-                  "status": "Cancelled",
-                  "createdAtUtc": "2026-12-20T20:00:00Z",
-                  "updatedAtUtc": "2026-12-20T20:10:00Z",
-                  "remainingCapacity": 4128,
-                  "message": "Booking cancelled."
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/health": {
-      "get": {
-        "tags": [
-          "Scm4108.BookingService"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "BookingResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "nullable": true
-          },
-          "resourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "customerName": {
-            "type": "string",
-            "nullable": true
-          },
-          "seats": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "status": {
-            "$ref": "#/components/schemas/BookingStatus"
-          },
-          "createdAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "remainingCapacity": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "message": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "id": "BKG-A1B2C3D4",
-          "resourceId": "4108-R1",
-          "customerName": "Alex Rivera",
-          "seats": 2,
-          "status": "Active",
-          "createdAtUtc": "2026-12-20T20:00:00Z",
-          "updatedAtUtc": "2026-12-20T20:00:00Z",
-          "remainingCapacity": 4126,
-          "message": "Booking created."
-        }
-      },
-      "BookingStatus": {
-        "enum": [
-          "Active",
-          "Cancelled"
-        ],
-        "type": "string"
-      },
-      "CreateBookingRequest": {
-        "type": "object",
-        "properties": {
-          "resourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "customerName": {
-            "type": "string",
-            "nullable": true
-          },
-          "seats": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "resourceId": "4108-R1",
-          "customerName": "Alex Rivera",
-          "seats": 2
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "nullable": true
-          },
-          "message": {
-            "type": "string",
-            "nullable": true
-          },
-          "statusCode": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "error": "BusinessRuleViolation",
-          "message": "seats must be between 1 and 3 per booking.",
-          "statusCode": 400
-        }
-      },
-      "ResetResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "nullable": true
-          },
-          "bookingsCleared": {
-            "type": "boolean"
-          },
-          "resources": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ResourceAvailabilityDto"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "message": "Both Booking Management and Ticket Capacity services were reset to initial configuration.",
-          "bookingsCleared": true,
-          "resources": [
-            {
-              "resourceId": "4108-R1",
-              "initialCapacity": 4128,
-              "reservedSeats": 0,
-              "remainingCapacity": 4128
-            }
-          ]
-        }
-      },
-      "ResourceAvailabilityDto": {
-        "type": "object",
-        "properties": {
-          "resourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "initialCapacity": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "reservedSeats": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "remainingCapacity": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateBookingRequest": {
-        "type": "object",
-        "properties": {
-          "resourceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "customerName": {
-            "type": "string",
-            "nullable": true
-          },
-          "seats": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false,
-        "example": {
-          "resourceId": "4108-R1",
-          "customerName": "Alex Rivera",
-          "seats": 3
-        }
-      }
-    }
-  }
+    "components":  {
+                       "schemas":  {
+                                       "BookingResponse":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "id":  {
+                                                                                             "type":  "string",
+                                                                                             "nullable":  true
+                                                                                         },
+                                                                                  "resourceId":  {
+                                                                                                     "type":  "string",
+                                                                                                     "nullable":  true
+                                                                                                 },
+                                                                                  "customerName":  {
+                                                                                                       "type":  "string",
+                                                                                                       "nullable":  true
+                                                                                                   },
+                                                                                  "seats":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int32"
+                                                                                            },
+                                                                                  "status":  {
+                                                                                                 "$ref":  "#/components/schemas/BookingStatus"
+                                                                                             },
+                                                                                  "createdAtUtc":  {
+                                                                                                       "type":  "string",
+                                                                                                       "format":  "date-time"
+                                                                                                   },
+                                                                                  "updatedAtUtc":  {
+                                                                                                       "type":  "string",
+                                                                                                       "format":  "date-time"
+                                                                                                   },
+                                                                                  "remainingCapacity":  {
+                                                                                                            "type":  "integer",
+                                                                                                            "format":  "int32",
+                                                                                                            "nullable":  true
+                                                                                                        },
+                                                                                  "message":  {
+                                                                                                  "type":  "string",
+                                                                                                  "nullable":  true
+                                                                                              }
+                                                                              },
+                                                               "additionalProperties":  false,
+                                                               "example":  {
+                                                                               "id":  "BKG-A1B2C3D4",
+                                                                               "resourceId":  "4108-R1",
+                                                                               "customerName":  "Alex Rivera",
+                                                                               "seats":  2,
+                                                                               "status":  "Active",
+                                                                               "createdAtUtc":  "2026-12-20T20:00:00Z",
+                                                                               "updatedAtUtc":  "2026-12-20T20:00:00Z",
+                                                                               "remainingCapacity":  4126,
+                                                                               "message":  "Booking created."
+                                                                           }
+                                                           },
+                                       "BookingStatus":  {
+                                                             "enum":  [
+                                                                          "Active",
+                                                                          "Cancelled"
+                                                                      ],
+                                                             "type":  "string"
+                                                         },
+                                       "CreateBookingRequest":  {
+                                                                    "type":  "object",
+                                                                    "properties":  {
+                                                                                       "resourceId":  {
+                                                                                                          "type":  "string",
+                                                                                                          "nullable":  true
+                                                                                                      },
+                                                                                       "customerName":  {
+                                                                                                            "type":  "string",
+                                                                                                            "nullable":  true
+                                                                                                        },
+                                                                                       "seats":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int32"
+                                                                                                 }
+                                                                                   },
+                                                                    "additionalProperties":  false,
+                                                                    "example":  {
+                                                                                    "resourceId":  "4108-R1",
+                                                                                    "customerName":  "Alex Rivera",
+                                                                                    "seats":  2
+                                                                                }
+                                                                },
+                                       "ErrorResponse":  {
+                                                             "type":  "object",
+                                                             "properties":  {
+                                                                                "error":  {
+                                                                                              "type":  "string",
+                                                                                              "nullable":  true
+                                                                                          },
+                                                                                "message":  {
+                                                                                                "type":  "string",
+                                                                                                "nullable":  true
+                                                                                            },
+                                                                                "statusCode":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int32"
+                                                                                               }
+                                                                            },
+                                                             "additionalProperties":  false,
+                                                             "example":  {
+                                                                             "error":  "BusinessRuleViolation",
+                                                                             "message":  "seats must be between 1 and 3 per booking.",
+                                                                             "statusCode":  400
+                                                                         }
+                                                         },
+                                       "ResetResponse":  {
+                                                             "type":  "object",
+                                                             "properties":  {
+                                                                                "message":  {
+                                                                                                "type":  "string",
+                                                                                                "nullable":  true
+                                                                                            },
+                                                                                "bookingsCleared":  {
+                                                                                                        "type":  "boolean"
+                                                                                                    },
+                                                                                "resources":  {
+                                                                                                  "type":  "array",
+                                                                                                  "items":  {
+                                                                                                                "$ref":  "#/components/schemas/ResourceAvailabilityDto"
+                                                                                                            },
+                                                                                                  "nullable":  true
+                                                                                              }
+                                                                            },
+                                                             "additionalProperties":  false,
+                                                             "example":  {
+                                                                             "message":  "Both Booking Management and Ticket Capacity services were reset to initial configuration.",
+                                                                             "bookingsCleared":  true,
+                                                                             "resources":  [
+                                                                                               {
+                                                                                                   "resourceId":  "4108-R1",
+                                                                                                   "initialCapacity":  4128,
+                                                                                                   "reservedSeats":  0,
+                                                                                                   "remainingCapacity":  4128
+                                                                                               }
+                                                                                           ]
+                                                                         }
+                                                         },
+                                       "ResourceAvailabilityDto":  {
+                                                                       "type":  "object",
+                                                                       "properties":  {
+                                                                                          "resourceId":  {
+                                                                                                             "type":  "string",
+                                                                                                             "nullable":  true
+                                                                                                         },
+                                                                                          "initialCapacity":  {
+                                                                                                                  "type":  "integer",
+                                                                                                                  "format":  "int32"
+                                                                                                              },
+                                                                                          "reservedSeats":  {
+                                                                                                                "type":  "integer",
+                                                                                                                "format":  "int32"
+                                                                                                            },
+                                                                                          "remainingCapacity":  {
+                                                                                                                    "type":  "integer",
+                                                                                                                    "format":  "int32"
+                                                                                                                }
+                                                                                      },
+                                                                       "additionalProperties":  false
+                                                                   },
+                                       "UpdateBookingRequest":  {
+                                                                    "type":  "object",
+                                                                    "properties":  {
+                                                                                       "resourceId":  {
+                                                                                                          "type":  "string",
+                                                                                                          "nullable":  true
+                                                                                                      },
+                                                                                       "customerName":  {
+                                                                                                            "type":  "string",
+                                                                                                            "nullable":  true
+                                                                                                        },
+                                                                                       "seats":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int32"
+                                                                                                 }
+                                                                                   },
+                                                                    "additionalProperties":  false,
+                                                                    "example":  {
+                                                                                    "resourceId":  "4108-R1",
+                                                                                    "customerName":  "Alex Rivera",
+                                                                                    "seats":  3
+                                                                                }
+                                                                }
+                                   },
+                       "securitySchemes":  {
+                                               "Bearer":  {
+                                                              "type":  "http",
+                                                              "description":  "Enter a valid HS256 JWT access token (e.g., generated via scripts/generate-token.sh). Format: Bearer {token}",
+                                                              "scheme":  "bearer",
+                                                              "bearerFormat":  "JWT"
+                                                          }
+                                           }
+                   },
+    "security":  [
+                     {
+                         "Bearer":  [
+
+                                    ]
+                     }
+                 ]
 }
