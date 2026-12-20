@@ -7,11 +7,18 @@ using Scm4108.BookingService.Configuration;
 using Scm4108.BookingService.Models;
 using Scm4108.BookingService.Services;
 using Scm4108.BookingService.Swagger;
+using Scm4108.Contracts.Capacity;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var httpPortRaw = Environment.GetEnvironmentVariable("BOOKING_HTTP_PORT");
 var httpPort = int.TryParse(httpPortRaw, out var parsedHttpPort) ? parsedHttpPort : 8080;
+
+var capacityGrpcUrl = Environment.GetEnvironmentVariable("CAPACITY_GRPC_URL");
+if (string.IsNullOrWhiteSpace(capacityGrpcUrl))
+{
+    capacityGrpcUrl = builder.Configuration["CapacityService:GrpcUrl"] ?? "http://localhost:50051";
+}
 
 if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {
@@ -27,6 +34,12 @@ if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URL
 var assignmentConfig = AssignmentConfig.Load();
 builder.Services.AddSingleton(assignmentConfig);
 builder.Services.AddSingleton<BookingStore>();
+
+builder.Services.AddGrpcClient<TicketCapacity.TicketCapacityClient>(options =>
+{
+    options.Address = new Uri(capacityGrpcUrl);
+});
+builder.Services.AddScoped<CapacityClient>();
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
@@ -73,13 +86,14 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 app.Logger.LogInformation(
-    "Starting {ServiceA} (Assignment N={AssignmentNumber}, Project={Project}, MaxSeats={MaxSeats}, Resources={Resources}) on HTTP/1.1 port {Port}",
+    "Starting {ServiceA} (Assignment N={AssignmentNumber}, Project={Project}, MaxSeats={MaxSeats}, Resources={Resources}) on HTTP/1.1 port {Port} -> gRPC {GrpcUrl}",
     assignmentConfig.ServiceA,
     assignmentConfig.AssignmentNumber,
     assignmentConfig.Project,
     assignmentConfig.BusinessRule.MaxSeatsPerBooking,
     string.Join(", ", assignmentConfig.Resources.Select(r => $"{r.ResourceId}:{r.InitialCapacity}")),
-    httpPort);
+    httpPort,
+    capacityGrpcUrl);
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>

@@ -6,12 +6,42 @@
     "version": "v1"
   },
   "paths": {
+    "/api/admin/reset": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Resets both Service B ticket capacities (via gRPC) and Service A bookings back to assignment-config.json defaults.\r\n(Will be restricted to Admin JWT role in Phase 7.)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/bookings": {
       "post": {
         "tags": [
           "Bookings"
         ],
-        "summary": "Creates a new event seat booking. Maximum seats per booking is enforced from assignment-config.json (3).",
+        "summary": "Creates a new event seat booking after reserving capacity in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -52,6 +82,7 @@
                   "status": "Active",
                   "createdAtUtc": "2026-12-20T20:00:00Z",
                   "updatedAtUtc": "2026-12-20T20:00:00Z",
+                  "remainingCapacity": 4126,
                   "message": "Booking created."
                 }
               }
@@ -68,6 +99,26 @@
                   "error": "BusinessRuleViolation",
                   "message": "seats must be between 1 and 3 per booking.",
                   "statusCode": 400
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -139,7 +190,7 @@
         "tags": [
           "Bookings"
         ],
-        "summary": "Updates an active booking. Maximum seats per booking is enforced from assignment-config.json (3).",
+        "summary": "Updates an active booking after adjusting its reservation in Service B via gRPC.\r\nMaximum seats per booking is enforced from assignment-config.json (3).",
         "parameters": [
           {
             "name": "id",
@@ -190,6 +241,7 @@
                   "status": "Active",
                   "createdAtUtc": "2026-12-20T20:00:00Z",
                   "updatedAtUtc": "2026-12-20T20:05:00Z",
+                  "remainingCapacity": 4125,
                   "message": "Booking updated."
                 }
               }
@@ -224,6 +276,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -231,7 +293,7 @@
         "tags": [
           "Bookings"
         ],
-        "summary": "Cancels an active booking. Repeating cancellation returns 409 Conflict without modifying state.",
+        "summary": "Cancels an active booking and releases its reserved capacity in Service B via gRPC.\r\nRepeating cancellation returns 409 Conflict without releasing capacity twice.",
         "parameters": [
           {
             "name": "id",
@@ -258,6 +320,7 @@
                   "status": "Cancelled",
                   "createdAtUtc": "2026-12-20T20:00:00Z",
                   "updatedAtUtc": "2026-12-20T20:10:00Z",
+                  "remainingCapacity": 4128,
                   "message": "Booking cancelled."
                 }
               }
@@ -275,6 +338,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -331,6 +404,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "remainingCapacity": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "message": {
             "type": "string",
             "nullable": true
@@ -345,6 +423,7 @@
           "status": "Active",
           "createdAtUtc": "2026-12-20T20:00:00Z",
           "updatedAtUtc": "2026-12-20T20:00:00Z",
+          "remainingCapacity": 4126,
           "message": "Booking created."
         }
       },
@@ -400,6 +479,60 @@
           "message": "seats must be between 1 and 3 per booking.",
           "statusCode": 400
         }
+      },
+      "ResetResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingsCleared": {
+            "type": "boolean"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAvailabilityDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "message": "Both Booking Management and Ticket Capacity services were reset to initial configuration.",
+          "bookingsCleared": true,
+          "resources": [
+            {
+              "resourceId": "4108-R1",
+              "initialCapacity": 4128,
+              "reservedSeats": 0,
+              "remainingCapacity": 4128
+            }
+          ]
+        }
+      },
+      "ResourceAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "initialCapacity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reservedSeats": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remainingCapacity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "UpdateBookingRequest": {
         "type": "object",

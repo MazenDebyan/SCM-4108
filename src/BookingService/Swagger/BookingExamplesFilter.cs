@@ -41,7 +41,26 @@ public sealed class BookingSchemaExamplesFilter : ISchemaFilter
                 ["status"] = new OpenApiString("Active"),
                 ["createdAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
                 ["updatedAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
+                ["remainingCapacity"] = new OpenApiInteger(4126),
                 ["message"] = new OpenApiString("Booking created.")
+            };
+        }
+        else if (context.Type == typeof(ResetResponse))
+        {
+            schema.Example = new OpenApiObject
+            {
+                ["message"] = new OpenApiString("Both Booking Management and Ticket Capacity services were reset to initial configuration."),
+                ["bookingsCleared"] = new OpenApiBoolean(true),
+                ["resources"] = new OpenApiArray
+                {
+                    new OpenApiObject
+                    {
+                        ["resourceId"] = new OpenApiString("4108-R1"),
+                        ["initialCapacity"] = new OpenApiInteger(4128),
+                        ["reservedSeats"] = new OpenApiInteger(0),
+                        ["remainingCapacity"] = new OpenApiInteger(4128)
+                    }
+                }
             };
         }
         else if (context.Type == typeof(ErrorResponse))
@@ -88,6 +107,7 @@ public sealed class BookingOperationExamplesFilter : IOperationFilter
                 ["status"] = new OpenApiString("Active"),
                 ["createdAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
                 ["updatedAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
+                ["remainingCapacity"] = new OpenApiInteger(4126),
                 ["message"] = new OpenApiString("Booking created.")
             });
             SetResponseExample(operation, "400", new OpenApiObject
@@ -114,6 +134,7 @@ public sealed class BookingOperationExamplesFilter : IOperationFilter
                 ["status"] = new OpenApiString("Active"),
                 ["createdAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
                 ["updatedAtUtc"] = new OpenApiString("2026-12-20T20:05:00Z"),
+                ["remainingCapacity"] = new OpenApiInteger(4125),
                 ["message"] = new OpenApiString("Booking updated.")
             });
         }
@@ -128,6 +149,7 @@ public sealed class BookingOperationExamplesFilter : IOperationFilter
                 ["status"] = new OpenApiString("Cancelled"),
                 ["createdAtUtc"] = new OpenApiString("2026-12-20T20:00:00Z"),
                 ["updatedAtUtc"] = new OpenApiString("2026-12-20T20:10:00Z"),
+                ["remainingCapacity"] = new OpenApiInteger(4128),
                 ["message"] = new OpenApiString("Booking cancelled.")
             });
         }

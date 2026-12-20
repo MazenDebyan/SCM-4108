@@ -19,12 +19,27 @@ using ErrorResponse = BookingSvc::Scm4108.BookingService.Models.ErrorResponse;
 
 namespace Scm4108.Tests;
 
-public sealed class BookingApiTests
+public sealed class BookingApiTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private LiveCapacityServer _capacity = null!;
 
-    private static WebApplicationFactory<BookingProgram> CreateFactory() =>
-        new();
+    public async Task InitializeAsync()
+    {
+        _capacity = await LiveCapacityServer.StartAsync(CapacityConfig.Load());
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _capacity.DisposeAsync();
+    }
+
+    private WebApplicationFactory<BookingProgram> CreateFactory() =>
+        new WebApplicationFactory<BookingProgram>()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseSetting("CapacityService:GrpcUrl", _capacity.Address);
+            });
 
     [Fact]
     public void SharedAssignmentConfig_MatchesBetweenServiceAAndServiceB()
