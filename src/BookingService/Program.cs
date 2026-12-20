@@ -1,11 +1,15 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using CoreWCF;
+using CoreWCF.Configuration;
+using CoreWCF.Description;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.OpenApi.Models;
 using Scm4108.BookingService.Configuration;
 using Scm4108.BookingService.Models;
 using Scm4108.BookingService.Services;
+using Scm4108.BookingService.Soap;
 using Scm4108.BookingService.Swagger;
 using Scm4108.Contracts.Capacity;
 
@@ -13,6 +17,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 var httpPortRaw = Environment.GetEnvironmentVariable("BOOKING_HTTP_PORT");
 var httpPort = int.TryParse(httpPortRaw, out var parsedHttpPort) ? parsedHttpPort : 8080;
+
+var soapPortRaw = Environment.GetEnvironmentVariable("BOOKING_SOAP_PORT");
+var soapPort = int.TryParse(soapPortRaw, out var parsedSoapPort) ? parsedSoapPort : 8081;
 
 var capacityGrpcUrl = Environment.GetEnvironmentVariable("CAPACITY_GRPC_URL");
 if (string.IsNullOrWhiteSpace(capacityGrpcUrl))
@@ -24,10 +31,18 @@ if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URL
 {
     builder.WebHost.ConfigureKestrel(options =>
     {
+        options.AllowSynchronousIO = true;
         options.ListenAnyIP(httpPort, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http1;
         });
+        if (soapPort != httpPort)
+        {
+            options.ListenAnyIP(soapPort, listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1;
+            });
+        }
     });
 }
 
@@ -40,6 +55,11 @@ builder.Services.AddGrpcClient<TicketCapacity.TicketCapacityClient>(options =>
     options.Address = new Uri(capacityGrpcUrl);
 });
 builder.Services.AddScoped<CapacityClient>();
+
+builder.Services.AddServiceModelServices();
+builder.Services.AddServiceModelMetadata();
+builder.Services.AddSingleton<IServiceBehavior, UseRequestHeadersForMetadataAddressBehavior>();
+builder.Services.AddTransient<AvailabilitySoapService>();
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
@@ -86,14 +106,47 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 app.Logger.LogInformation(
-    "Starting {ServiceA} (Assignment N={AssignmentNumber}, Project={Project}, MaxSeats={MaxSeats}, Resources={Resources}) on HTTP/1.1 port {Port} -> gRPC {GrpcUrl}",
+    "Starting {ServiceA} (Assignment N={AssignmentNumber}, Project={Project}, MaxSeats={MaxSeats}, Resources={Resources}) on HTTP/1.1 :{HttpPort}, internal SOAP :{SoapPort} -> gRPC {GrpcUrl}",
     assignmentConfig.ServiceA,
     assignmentConfig.AssignmentNumber,
     assignmentConfig.Project,
     assignmentConfig.BusinessRule.MaxSeatsPerBooking,
     string.Join(", ", assignmentConfig.Resources.Select(r => $"{r.ResourceId}:{r.InitialCapacity}")),
     httpPort,
+    soapPort,
     capacityGrpcUrl);
+
+// Enforce that SOAP stays on its internal port (allow TestServer LocalPort == 0 for integration tests).
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/soap", StringComparison.OrdinalIgnoreCase))
+    {
+        var localPort = context.Connection.LocalPort;
+        if (localPort != 0 && soapPort != httpPort && localPort != soapPort)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsync("SOAP endpoint is internal-only.");
+            return;
+        }
+    }
+
+    await next();
+});
+
+app.UseServiceModel(serviceBuilder =>
+{
+    serviceBuilder.AddService<AvailabilitySoapService>(options =>
+    {
+        options.BaseAddresses.Add(new Uri($"http://localhost:{soapPort}"));
+        options.DebugBehavior.IncludeExceptionDetailInFaults = false;
+    });
+    serviceBuilder.AddServiceEndpoint<AvailabilitySoapService, IAvailabilitySoapService>(
+        new BasicHttpBinding(),
+        "/soap/availability");
+
+    var metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
+    metadataBehavior.HttpGetEnabled = true;
+});
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>

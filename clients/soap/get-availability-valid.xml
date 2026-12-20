@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:avail="http://scm-4108.local/events/availability">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <avail:GetAvailability>
+      <avail:resourceId>4108-R1</avail:resourceId>
+    </avail:GetAvailability>
+  </soapenv:Body>
+</soapenv:Envelope>
