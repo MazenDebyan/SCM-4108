@@ -1,0 +1,184 @@
+using Microsoft.AspNetCore.Mvc;
+using Scm4108.BookingService.Configuration;
+using Scm4108.BookingService.Models;
+using Scm4108.BookingService.Services;
+
+namespace Scm4108.BookingService.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public sealed class BookingsController : ControllerBase
+{
+    private readonly BookingStore _store;
+    private readonly AssignmentConfig _config;
+    private readonly ILogger<BookingsController> _logger;
+
+    public BookingsController(
+        BookingStore store,
+        AssignmentConfig config,
+        ILogger<BookingsController> logger)
+    {
+        _store = store;
+        _config = config;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Creates a new event seat booking. Maximum seats per booking is enforced from assignment-config.json (3).
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public ActionResult<BookingResponse> Create([FromBody] CreateBookingRequest request)
+    {
+        var validationError = ValidateBookingInput(request.ResourceId, request.CustomerName, request.Seats);
+        if (validationError is not null)
+        {
+            return BadRequest(validationError);
+        }
+
+        var id = $"BKG-{Guid.NewGuid():N}"[..12].ToUpperInvariant();
+        var resourceId = request.ResourceId.Trim();
+        var customerName = request.CustomerName.Trim();
+
+        var result = _store.Create(id, resourceId, customerName, request.Seats);
+        if (!result.Success || result.Booking is null)
+        {
+            return Conflict(new ErrorResponse("Conflict", result.Message, StatusCodes.Status409Conflict));
+        }
+
+        _logger.LogInformation("Created booking {BookingId} for {ResourceId} ({Seats} seat(s)).",
+            result.Booking.Id, result.Booking.ResourceId, result.Booking.Seats);
+
+        var response = BookingResponse.FromSnapshot(result.Booking, result.Message);
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+    }
+
+    /// <summary>
+    /// Retrieves all bookings.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<BookingResponse>), StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<BookingResponse>> GetAll()
+    {
+        var items = _store.GetAll()
+            .Select(s => BookingResponse.FromSnapshot(s))
+            .ToList();
+        return Ok(items);
+    }
+
+    /// <summary>
+    /// Retrieves a single booking by its identifier.
+    /// </summary>
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public ActionResult<BookingResponse> GetById(string id)
+    {
+        var snapshot = _store.GetById(id);
+        if (snapshot is null)
+        {
+            return NotFound(new ErrorResponse("NotFound", $"Booking '{id}' was not found.", StatusCodes.Status404NotFound));
+        }
+
+        return Ok(BookingResponse.FromSnapshot(snapshot));
+    }
+
+    /// <summary>
+    /// Updates an active booking. Maximum seats per booking is enforced from assignment-config.json (3).
+    /// </summary>
+    [HttpPut("{id}")]
+    [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public ActionResult<BookingResponse> Update(string id, [FromBody] UpdateBookingRequest request)
+    {
+        var validationError = ValidateBookingInput(request.ResourceId, request.CustomerName, request.Seats);
+        if (validationError is not null)
+        {
+            return BadRequest(validationError);
+        }
+
+        var result = _store.Update(id, request.ResourceId.Trim(), request.CustomerName.Trim(), request.Seats);
+        if (!result.Success || result.Booking is null)
+        {
+            return result.ErrorKind switch
+            {
+                BookingStoreErrorKind.NotFound => NotFound(new ErrorResponse("NotFound", result.Message, StatusCodes.Status404NotFound)),
+                BookingStoreErrorKind.AlreadyCancelled => Conflict(new ErrorResponse("Conflict", result.Message, StatusCodes.Status409Conflict)),
+                _ => BadRequest(new ErrorResponse("BadRequest", result.Message, StatusCodes.Status400BadRequest))
+            };
+        }
+
+        _logger.LogInformation("Updated booking {BookingId} to {ResourceId} ({Seats} seat(s)).",
+            result.Booking.Id, result.Booking.ResourceId, result.Booking.Seats);
+
+        return Ok(BookingResponse.FromSnapshot(result.Booking, result.Message));
+    }
+
+    /// <summary>
+    /// Cancels an active booking. Repeating cancellation returns 409 Conflict without modifying state.
+    /// </summary>
+    [HttpDelete("{id}")]
+    [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public ActionResult<BookingResponse> Cancel(string id)
+    {
+        var result = _store.Cancel(id);
+        if (!result.Success || result.Booking is null)
+        {
+            return result.ErrorKind switch
+            {
+                BookingStoreErrorKind.NotFound => NotFound(new ErrorResponse("NotFound", result.Message, StatusCodes.Status404NotFound)),
+                BookingStoreErrorKind.AlreadyCancelled => Conflict(new ErrorResponse("Conflict", result.Message, StatusCodes.Status409Conflict)),
+                _ => BadRequest(new ErrorResponse("BadRequest", result.Message, StatusCodes.Status400BadRequest))
+            };
+        }
+
+        _logger.LogInformation("Cancelled booking {BookingId} for {ResourceId}.",
+            result.Booking.Id, result.Booking.ResourceId);
+
+        return Ok(BookingResponse.FromSnapshot(result.Booking, result.Message));
+    }
+
+    private ErrorResponse? ValidateBookingInput(string? resourceId, string? customerName, int seats)
+    {
+        var rId = resourceId?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(rId))
+        {
+            return new ErrorResponse("ValidationError", "resourceId is required.", StatusCodes.Status400BadRequest);
+        }
+
+        if (!_config.HasResource(rId))
+        {
+            var validIds = string.Join(", ", _config.Resources.Select(r => r.ResourceId));
+            return new ErrorResponse(
+                "InvalidResource",
+                $"Unknown resourceId '{rId}'. Valid resource IDs are: {validIds}.",
+                StatusCodes.Status400BadRequest);
+        }
+
+        var name = customerName?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(name) || name.Length > 100)
+        {
+            return new ErrorResponse(
+                "ValidationError",
+                "customerName is required and must be at most 100 characters.",
+                StatusCodes.Status400BadRequest);
+        }
+
+        var maxSeats = _config.BusinessRule.MaxSeatsPerBooking;
+        if (seats < 1 || seats > maxSeats)
+        {
+            return new ErrorResponse(
+                "BusinessRuleViolation",
+                $"seats must be between 1 and {maxSeats} per booking.",
+                StatusCodes.Status400BadRequest);
+        }
+
+        return null;
+    }
+}
